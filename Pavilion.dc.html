@@ -49,10 +49,11 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;heigh
             <button onClick="{{ setModeSet }}" style="{{ segSet }}">Set</button>
             <button onClick="{{ setModeUnset }}" style="{{ segUnset }}">Unset</button>
             <button onClick="{{ setModeClean }}" style="{{ segClean }}">CleanUp</button>
+            <button onClick="{{ setModeWatch }}" style="{{ segWatch }}">Watches</button>
           </div>
         </div>
 
-        <sc-if value="{{ isSet }}" hint-placeholder-val="{{ true }}">
+        <sc-if value="{{ isSetOrWatch }}" hint-placeholder-val="{{ true }}">
           <div style="margin-bottom: 24px">
           <div style="font-size:11px;font-weight:500;text-transform:uppercase;letter-spacing:0.08em;color:#6B6B6B;margin-bottom:10px">Photo</div>
           <sc-if value="{{ noPhoto }}" hint-placeholder-val="{{ false }}">
@@ -204,6 +205,12 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;heigh
           </div>
         </sc-if>
 
+        <sc-if value="{{ isWatch }}" hint-placeholder-val="{{ false }}">
+          <div style="margin-bottom:24px">
+            <p style="margin:0;font-size:12px;line-height:1.5;color:#6B6B6B">Catalog front view: dial straight on, bracelet straightened and trimmed. Dial text, hands and date stay as shot.</p>
+          </div>
+        </sc-if>
+
         <sc-if value="{{ needsMetal }}" hint-placeholder-val="{{ true }}">
           <div style="margin-bottom:24px">
             <div style="font-size:11px;font-weight:500;text-transform:uppercase;letter-spacing:0.08em;color:#6B6B6B;margin-bottom:10px">Metal colour</div>
@@ -239,7 +246,21 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;heigh
               <button onClick="{{ bgTabColour }}" style="{{ tabColour }}">Colour</button>
               <button onClick="{{ bgTabImage }}" style="{{ tabImage }}">Image</button>
               <button onClick="{{ bgTabAi }}" style="{{ tabAi }}">AI</button>
+              <button onClick="{{ bgTabModel }}" style="{{ tabModel }}">Model</button>
             </div>
+
+            <sc-if value="{{ bgIsModel }}" hint-placeholder-val="{{ false }}">
+              <div>
+                <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px">
+                  <sc-for list="{{ models }}" as="m" hint-placeholder-count="4">
+                    <button onClick="{{ m.pick }}" title="{{ m.label }}" style="{{ m.style }}">
+                      <img src="{{ m.src }}" alt="{{ m.label }}" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block">
+                    </button>
+                  </sc-for>
+                </div>
+                <p style="margin:12px 0 0;font-size:12px;color:#6B6B6B">{{ modelLabel }}</p>
+              </div>
+            </sc-if>
 
             <sc-if value="{{ bgIsColour }}" hint-placeholder-val="{{ true }}">
               <div style="display:flex;align-items:center;gap:14px;position:relative">
@@ -491,11 +512,17 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;heigh
   </div>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props="{&quot;accent&quot;:{&quot;editor&quot;:&quot;color&quot;,&quot;default&quot;:&quot;#FF7F23&quot;,&quot;tsType&quot;:&quot;string&quot;,&quot;options&quot;:[&quot;#FF7F23&quot;,&quot;#E8590C&quot;,&quot;#111111&quot;,&quot;#7A5CFF&quot;],&quot;section&quot;:&quot;Brand&quot;},&quot;defaultMode&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;default&quot;:&quot;Set&quot;,&quot;options&quot;:[&quot;Set&quot;,&quot;Unset&quot;,&quot;CleanUp&quot;],&quot;tsType&quot;:&quot;string&quot;,&quot;section&quot;:&quot;Behaviour&quot;}}">
+<script type="text/x-dc" data-dc-script data-props="{&quot;accent&quot;:{&quot;editor&quot;:&quot;color&quot;,&quot;default&quot;:&quot;#FF7F23&quot;,&quot;tsType&quot;:&quot;string&quot;,&quot;options&quot;:[&quot;#FF7F23&quot;,&quot;#E8590C&quot;,&quot;#111111&quot;,&quot;#7A5CFF&quot;],&quot;section&quot;:&quot;Brand&quot;},&quot;defaultMode&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;default&quot;:&quot;Set&quot;,&quot;options&quot;:[&quot;Set&quot;,&quot;Unset&quot;,&quot;CleanUp&quot;,&quot;Watches&quot;],&quot;tsType&quot;:&quot;string&quot;,&quot;section&quot;:&quot;Behaviour&quot;}}">
 const CUTS = ['Round','Oval','Princess','Cushion','Emerald','Asscher','Pear','Marquise','Radiant','Heart','Baguette'];
 const METALS = ['Keep original','Yellow','White','Rose'];
 const PHASES = ['Analysing piece…','Retouching metal…','Composing shot…'];
 const BG_HEX = { White:'#FFFFFF', Grey:'#C9C9C9', Black:'#111111' };
+const MODELS = [
+  { src: './models/white_neck_white_clothes.jpg', label: 'Light skin, white top' },
+  { src: './models/white_neck_black_clothes.jpg', label: 'Light skin, black top' },
+  { src: './models/brown_neck_white_clothes.jpg', label: 'Dark skin, white top' },
+  { src: './models/brown_neck_black_clothes.jpg', label: 'Dark skin, black top' }
+];
 
 class Component extends DCLogic {
   state = {
@@ -509,6 +536,7 @@ class Component extends DCLogic {
     cut: 'Round',
     menu: null,
     bgTab: 'Colour',
+    neckModel: 0,
     bgColour: 'White',
     customColour: '#EADCCB',
     hexField: '#EADCCB',
@@ -547,7 +575,7 @@ class Component extends DCLogic {
     status: s.status === 'generating' ? 'generating' : (s.hasPhoto ? (mode === 'Set' && s.status === 'result' ? 'result' : 'photo') : 'empty')
   }));
 
-  seg = (active) => 'flex:1;height:30px;padding:0 10px;border:none;border-radius:8px;font-size:14px;font-weight:600;position:relative;transition:background 150ms ease-out,color 150ms ease-out;' +
+  seg = (active) => 'flex:1;min-width:0;height:30px;padding:0 4px;border:none;border-radius:8px;font-size:13px;white-space:nowrap;font-weight:600;position:relative;transition:background 150ms ease-out,color 150ms ease-out;' +
     (active
       ? 'background:#FFFFFF;color:#111111;box-shadow:0 1px 2px rgba(0,0,0,0.06)'
       : 'background:transparent;color:#6B6B6B');
@@ -579,7 +607,7 @@ class Component extends DCLogic {
       if (t >= 1) {
         clearInterval(this.tick);
         const id = Date.now();
-        const badge = this.state.mode === 'Set' ? 'S' : this.state.mode === 'Unset' ? 'U' : 'C';
+        const badge = { Set: 'S', Unset: 'U', CleanUp: 'C', Watches: 'W' }[this.state.mode] || 'S';
         this.setState((s) => ({
           status: 'result', progress: 100,
           gallery: [{ id, mode: badge }].concat(s.gallery).slice(0, 14), selected: id
@@ -592,7 +620,9 @@ class Component extends DCLogic {
 
   renderVals() {
     const s = this.state;
-    const isSet = s.mode === 'Set', isUnset = s.mode === 'Unset', isClean = s.mode === 'CleanUp';
+    const isSet = s.mode === 'Set', isUnset = s.mode === 'Unset', isClean = s.mode === 'CleanUp', isWatch = s.mode === 'Watches';
+    const modelTab = isSet && s.necklace;
+    const bgTab = s.bgTab === 'Model' && !modelTab ? 'Colour' : s.bgTab;
     const generating = s.status === 'generating';
     const showResult = s.status === 'result' && !generating;
     const showError = s.status === 'error';
@@ -637,9 +667,11 @@ class Component extends DCLogic {
     return {
       accent: this.props.accent || '#FF7F23',
       panelW: s.narrow ? '312px' : '360px',
-      isSet, isUnset, isClean,
-      needsMetal: isSet || isUnset,
-      needsBg: isSet || isUnset,
+      isSet, isUnset, isClean, isWatch, isSetOrWatch: isSet || isWatch,
+      needsMetal: isSet || isUnset || isWatch,
+      needsBg: isSet || isUnset || isWatch,
+      setModeWatch: () => this.setMode('Watches'),
+      segWatch: this.seg(isWatch),
       setModeSet: () => this.setMode('Set'),
       setModeUnset: () => this.setMode('Unset'),
       setModeClean: () => this.setMode('CleanUp'),
@@ -657,7 +689,7 @@ class Component extends DCLogic {
       dropStyle: 'height:140px;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;transition:border-color 150ms ease-out,background 150ms ease-out;border:1px dashed ' +
         (s.dragOver ? 'var(--acc,#FF7F23);background:#FFF1E6' : '#E6E6E6;background:#F6F6F6'),
 
-      toggleNecklace: () => this.setState({ necklace: !s.necklace }),
+      toggleNecklace: () => this.setState({ necklace: !s.necklace, bgTab: s.necklace && s.bgTab === 'Model' ? 'Colour' : s.bgTab }),
       switchTrack: 'flex:none;position:relative;width:40px;height:24px;border:none;border-radius:999px;padding:0;transition:background 150ms ease-out;background:' + (s.necklace ? 'var(--acc,#FF7F23)' : '#E6E6E6'),
       switchKnob: 'position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#FFFFFF;transition:transform 150ms ease-out;transform:translateX(' + (s.necklace ? '16px' : '0') + ')',
 
@@ -676,8 +708,17 @@ class Component extends DCLogic {
         pick: () => this.setState({ cut: label, menu: null })
       })),
 
-      bgIsColour: s.bgTab === 'Colour', bgIsImage: s.bgTab === 'Image', bgIsAi: s.bgTab === 'AI',
-      tabColour: this.tab(s.bgTab === 'Colour'), tabImage: this.tab(s.bgTab === 'Image'), tabAi: this.tab(s.bgTab === 'AI'),
+      bgIsColour: bgTab === 'Colour', bgIsImage: bgTab === 'Image', bgIsAi: bgTab === 'AI', bgIsModel: bgTab === 'Model',
+      tabColour: this.tab(bgTab === 'Colour'), tabImage: this.tab(bgTab === 'Image'), tabAi: this.tab(bgTab === 'AI'),
+      tabModel: this.tab(bgTab === 'Model') + (modelTab ? '' : ';display:none'),
+      bgTabModel: () => this.setState({ bgTab: 'Model', menu: null }),
+      models: MODELS.map((m, i) => ({
+        src: m.src, label: m.label,
+        pick: () => this.setState({ neckModel: i }),
+        style: 'position:relative;width:100%;aspect-ratio:1;padding:0;border-radius:10px;overflow:hidden;cursor:pointer;background:#F6F6F6;transition:border-color 150ms ease-out;border:' +
+          (s.neckModel === i ? '2px solid var(--acc,#FF7F23)' : '1px solid #E6E6E6')
+      })),
+      modelLabel: MODELS[s.neckModel].label,
       bgTabColour: () => this.setState({ bgTab: 'Colour', menu: null }),
       bgTabImage: () => this.setState({ bgTab: 'Image', menu: null }),
       bgTabAi: () => this.setState({ bgTab: 'AI', menu: null }),
