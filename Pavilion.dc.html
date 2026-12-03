@@ -22,6 +22,9 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;heigh
 ::-webkit-scrollbar{width:10px;height:10px}
 ::-webkit-scrollbar-thumb{background:#DEDEDE;border-radius:8px;border:3px solid #fff}
 ::-webkit-scrollbar-track{background:transparent}
+input.pv-range{-webkit-appearance:auto;appearance:auto;accent-color:#FF7F23;cursor:pointer}
+input.pv-range::-webkit-slider-thumb{-webkit-appearance:auto;width:auto;height:auto;cursor:pointer}
+input.pv-range:disabled{opacity:.4;cursor:not-allowed}
 @keyframes pvStatus{0%{opacity:0;transform:translateY(4px)}14%{opacity:1;transform:none}82%{opacity:1;transform:none}100%{opacity:0;transform:translateY(-4px)}}
 </style>
 </helmet>
@@ -49,18 +52,17 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;heigh
             <button onClick="{{ setModeSet }}" style="{{ segSet }}">Set</button>
             <button onClick="{{ setModeUnset }}" style="{{ segUnset }}">Unset</button>
             <button onClick="{{ setModeClean }}" style="{{ segClean }}">CleanUp</button>
-            <button onClick="{{ setModeWatch }}" style="{{ segWatch }}">Watches</button>
           </div>
         </div>
 
-        <sc-if value="{{ isSetOrWatch }}" hint-placeholder-val="{{ true }}">
+        <sc-if value="{{ isSet }}" hint-placeholder-val="{{ true }}">
           <div style="margin-bottom: 24px">
           <div style="font-size:11px;font-weight:500;text-transform:uppercase;letter-spacing:0.08em;color:#6B6B6B;margin-bottom:10px">Photo</div>
           <sc-if value="{{ noPhoto }}" hint-placeholder-val="{{ false }}">
             <div onClick="{{ openPicker }}" onDragOver="{{ onDragOver }}" onDragLeave="{{ onDragLeave }}" onDrop="{{ onDrop }}" style="{{ dropStyle }}">
               <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="color:#A8A8A8"><path d="M3 13.5v2a1.5 1.5 0 0 0 1.5 1.5h11a1.5 1.5 0 0 0 1.5-1.5v-2"></path><path d="M10 13V3"></path><path d="M6.2 6.6 10 2.9l3.8 3.7"></path></svg>
               <div style="margin-top:10px;font-size:14px;color:#111111">Drop a photo or browse</div>
-              <div style="margin-top:2px;font-size:12px;color:#A8A8A8">JPG or PNG</div>
+              <div style="margin-top:2px;font-size:12px;color:#A8A8A8">JPG, PNG, WEBP or HEIC</div>
             </div>
           </sc-if>
           <sc-if value="{{ hasPhoto }}" hint-placeholder-val="{{ true }}">
@@ -80,7 +82,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;heigh
               </button>
             </div>
           </sc-if>
-          <input type="file" accept="image/png,image/jpeg" ref="{{ fileRef }}" onChange="{{ onPickPhoto }}" style="display:none">
+          <input type="file" accept="image/png,image/jpeg,image/webp,image/heic,image/heif,.heic,.heif" ref="{{ fileRef }}" onChange="{{ onPickPhoto }}" style="display:none">
         </div><div style="margin-bottom:24px">
             
             
@@ -93,7 +95,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;heigh
             <div onClick="{{ openPicker }}" onDragOver="{{ onDragOver }}" onDragLeave="{{ onDragLeave }}" onDrop="{{ onDrop }}" style="{{ dropStyle }}">
               <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="color:#A8A8A8"><path d="M3 13.5v2a1.5 1.5 0 0 0 1.5 1.5h11a1.5 1.5 0 0 0 1.5-1.5v-2"></path><path d="M10 13V3"></path><path d="M6.2 6.6 10 2.9l3.8 3.7"></path></svg>
               <div style="margin-top:10px;font-size:14px;color:#111111">Drop a photo or browse</div>
-              <div style="margin-top:2px;font-size:12px;color:#A8A8A8">JPG or PNG</div>
+              <div style="margin-top:2px;font-size:12px;color:#A8A8A8">JPG, PNG, WEBP or HEIC</div>
             </div>
           </sc-if>
           <sc-if value="{{ hasPhoto }}" hint-placeholder-val="{{ true }}">
@@ -113,7 +115,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;heigh
               </button>
             </div>
           </sc-if>
-          <input type="file" accept="image/png,image/jpeg" ref="{{ fileRef }}" onChange="{{ onPickPhoto }}" style="display:none">
+          <input type="file" accept="image/png,image/jpeg,image/webp,image/heic,image/heif,.heic,.heif" ref="{{ fileRef }}" onChange="{{ onPickPhoto }}" style="display:none">
         </div><div style="margin-bottom:24px">
             
             
@@ -126,7 +128,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;heigh
             <div onClick="{{ openPicker }}" onDragOver="{{ onDragOver }}" onDragLeave="{{ onDragLeave }}" onDrop="{{ onDrop }}" style="{{ dropStyle }}">
               <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="color:#A8A8A8"><path d="M3 13.5v2a1.5 1.5 0 0 0 1.5 1.5h11a1.5 1.5 0 0 0 1.5-1.5v-2"></path><path d="M10 13V3"></path><path d="M6.2 6.6 10 2.9l3.8 3.7"></path></svg>
               <div style="margin-top:10px;font-size:14px;color:#111111">Drop a photo or browse</div>
-              <div style="margin-top:2px;font-size:12px;color:#A8A8A8">JPG or PNG</div>
+              <div style="margin-top:2px;font-size:12px;color:#A8A8A8">JPG, PNG, WEBP or HEIC</div>
             </div>
           </sc-if>
           <sc-if value="{{ hasPhoto }}" hint-placeholder-val="{{ true }}">
@@ -146,7 +148,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;heigh
               </button>
             </div>
           </sc-if>
-          <input type="file" accept="image/png,image/jpeg" ref="{{ fileRef }}" onChange="{{ onPickPhoto }}" style="display:none">
+          <input type="file" accept="image/png,image/jpeg,image/webp,image/heic,image/heif,.heic,.heif" ref="{{ fileRef }}" onChange="{{ onPickPhoto }}" style="display:none">
         </div><div style="margin-bottom:24px">
             
             <p style="margin:0;font-size:12px;line-height:1.5;color:#6B6B6B">Removes dust, scratches and reflections while keeping the piece exactly as it is.</p>
@@ -192,22 +194,40 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;heigh
 
         <sc-if value="{{ isSet }}" hint-placeholder-val="{{ true }}">
           <div style="margin-bottom:24px">
-            <div style="font-size:11px;font-weight:500;text-transform:uppercase;letter-spacing:0.08em;color:#6B6B6B;margin-bottom:10px">Necklace</div>
-            <div style="display:flex;align-items:flex-start;gap:12px">
-              <button onClick="{{ toggleNecklace }}" role="switch" style="{{ switchTrack }}">
+            <div style="font-size:11px;font-weight:500;text-transform:uppercase;letter-spacing:0.08em;color:#6B6B6B;margin-bottom:10px">Product type</div>
+            <sc-if value="{{ helpPinned }}" hint-placeholder-val="{{ false }}">
+              <div onClick="{{ closeHelp }}" style="position:fixed;inset:0;z-index:40"></div>
+            </sc-if>
+            <div style="display:flex;flex-direction:column;gap:14px">
+            <div style="display:flex;align-items:center;gap:12px">
+              <button onClick="{{ toggleNecklace }}" role="switch" aria-checked="{{ necklaceOn }}" aria-label="Necklace framing" style="{{ switchTrack }}">
                 <span style="{{ switchKnob }}"></span>
               </button>
-              <div style="flex:1;padding-top:1px">
-                <div style="font-size:14px">Necklace framing</div>
-                
+              <div style="flex:1;min-width:0;display:flex;align-items:center;gap:4px;position:relative">
+                <span style="font-size:14px">Necklace framing</span>
+                <button onClick="{{ helpNkToggle }}" onMouseEnter="{{ helpNkShow }}" onMouseLeave="{{ helpHide }}" onFocus="{{ helpNkShow }}" onBlur="{{ helpHide }}" aria-label="What does Necklace framing do?" aria-expanded="{{ helpNkOpen }}" style="{{ helpBtn }}">
+                  <span style="{{ helpNkDot }}">?</span>
+                </button>
+                <sc-if value="{{ helpNkOpen }}" hint-placeholder-val="{{ false }}">
+                  <div role="tooltip" style="{{ tipStyle }}">For necklaces and pendants. Uses necklace framing and crop, and adds the Model background: the piece shown on a neck.</div>
+                </sc-if>
               </div>
             </div>
-          </div>
-        </sc-if>
-
-        <sc-if value="{{ isWatch }}" hint-placeholder-val="{{ false }}">
-          <div style="margin-bottom:24px">
-            <p style="margin:0;font-size:12px;line-height:1.5;color:#6B6B6B">Catalog front view: dial straight on, bracelet straightened and trimmed. Dial text, hands and date stay as shot.</p>
+            <div style="display:flex;align-items:center;gap:12px">
+              <button onClick="{{ toggleWatch }}" role="switch" aria-checked="{{ watchOn }}" aria-label="Watch" style="{{ watchTrack }}">
+                <span style="{{ watchKnob }}"></span>
+              </button>
+              <div style="flex:1;min-width:0;display:flex;align-items:center;gap:4px;position:relative">
+                <span style="font-size:14px">Watch</span>
+                <button onClick="{{ helpWtToggle }}" onMouseEnter="{{ helpWtShow }}" onMouseLeave="{{ helpHide }}" onFocus="{{ helpWtShow }}" onBlur="{{ helpHide }}" aria-label="What does Watch do?" aria-expanded="{{ helpWtOpen }}" style="{{ helpBtn }}">
+                  <span style="{{ helpWtDot }}">?</span>
+                </button>
+                <sc-if value="{{ helpWtOpen }}" hint-placeholder-val="{{ false }}">
+                  <div role="tooltip" style="{{ tipStyle }}">For wristwatches. Catalog front view: dial straight on, bracelet straightened and trimmed. Dial text, hands and date stay as shot.</div>
+                </sc-if>
+              </div>
+            </div>
+            </div>
           </div>
         </sc-if>
 
@@ -267,11 +287,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;heigh
                 <button onClick="{{ pickWhite }}" title="White" style="{{ swWhite }}"><span style="position:absolute;inset:3px;border-radius:50%;background:#FFFFFF;border:1px solid #E6E6E6"></span></button>
                 <button onClick="{{ pickGrey }}" title="Grey" style="{{ swGrey }}"><span style="position:absolute;inset:3px;border-radius:50%;background:#C9C9C9"></span></button>
                 <button onClick="{{ pickBlack }}" title="Black" style="{{ swBlack }}"><span style="position:absolute;inset:3px;border-radius:50%;background:#111111"></span></button>
-                <button onClick="{{ openCustom }}" title="Custom colour" style="{{ swCustom }}">
-                  <span style="position:absolute;inset:3px;border-radius:50%;display:grid;place-items:center;background:{{ customColour }};border:1px solid #E6E6E6">
-                    <svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="#6B6B6B" stroke-width="1.5" stroke-linecap="round"><path d="M10 16.5a6.5 6.5 0 1 1 6.5-6.5c0 1.9-1.3 2.6-2.6 2.6h-1.3c-1 0-1.8.8-1.8 1.8 0 1.2-.3 2.1-.8 2.1Z"></path><path d="M7.3 8.2h.01M10 6.5h.01M12.7 8.2h.01"></path></svg>
-                  </span>
-                </button>
+                <button onClick="{{ openCustom }}" title="Custom colour" aria-label="Custom colour" style="{{ swCustom }}"><span style="position:absolute;inset:3px;border-radius:50%;background:linear-gradient(90deg,#FF2A00 0%,#FF8A00 22%,#FFD400 45%,#A6E000 64%,#18D25A 80%,#00A6E6 100%)"></span></button>
 
                 <sc-if value="{{ customOpen }}" hint-placeholder-val="{{ false }}">
                   <div>
@@ -313,7 +329,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;heigh
                   <div onClick="{{ openBgPicker }}" style="height:96px;border:1px dashed #E6E6E6;border-radius:12px;background:#F6F6F6;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer" style-hover="border-color:#FF7F23;background:#FFF1E6">
                     <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#A8A8A8" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="2.75" y="3.75" width="14.5" height="12.5" rx="2"></rect><path d="M3 13l3.6-3.4 3 2.6 2.6-2.4L17 13.4"></path><circle cx="7" cy="7.6" r="1.2"></circle></svg>
                     <div style="margin-top:8px;font-size:14px">Upload a background</div>
-                    <div style="margin-top:2px;font-size:12px;color:#A8A8A8">JPG or PNG</div>
+                    <div style="margin-top:2px;font-size:12px;color:#A8A8A8">JPG, PNG, WEBP or HEIC</div>
                   </div>
                 </sc-if>
                 <sc-if value="{{ hasBgImage }}" hint-placeholder-val="{{ false }}">
@@ -327,7 +343,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;heigh
                     </button>
                   </div>
                 </sc-if>
-                <input type="file" accept="image/png,image/jpeg" ref="{{ bgFileRef }}" onChange="{{ onPickBg }}" style="display:none">
+                <input type="file" accept="image/png,image/jpeg,image/webp,image/heic,image/heif,.heic,.heif" ref="{{ bgFileRef }}" onChange="{{ onPickBg }}" style="display:none">
               </div>
             </sc-if>
 
@@ -360,7 +376,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;heigh
 
     <main style="flex:1;min-width:0;display:flex;flex-direction:column;background:#F6F6F6;padding:32px 40px 24px;gap:24px;overflow:hidden">
       <div style="flex:1;min-height:0;display:grid;place-items:center">
-        <div ref="{{ canvasRef }}" onMouseEnter="{{ hoverOn }}" onMouseLeave="{{ hoverOff }}" style="position:relative;height:100%;aspect-ratio:1;max-width:100%;border-radius:12px;border:1px solid #E6E6E6;overflow:hidden;background:#FFFFFF">
+        <div ref="{{ canvasRef }}" onMouseEnter="{{ hoverOn }}" onMouseLeave="{{ hoverOff }}" onDragOver="{{ onCanvasDragOver }}" onDragLeave="{{ onCanvasDragLeave }}" onDrop="{{ onDrop }}" style="position:relative;height:100%;aspect-ratio:1;max-width:100%;border-radius:12px;border:1px solid #E6E6E6;overflow:hidden;background:#FFFFFF">
 
           <div style="position:absolute;inset:0;background-image:conic-gradient(#F2F2F2 0 25%,#FFFFFF 0 50%,#F2F2F2 0 75%,#FFFFFF 0);background-size:16px 16px"></div>
 
@@ -370,7 +386,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;heigh
                 <svg width="28" height="28" viewBox="0 0 20 20" fill="none" stroke="#A8A8A8" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="2.75" y="3.75" width="14.5" height="12.5" rx="2"></rect><path d="M3 13l3.6-3.4 3 2.6 2.6-2.4L17 13.4"></path><circle cx="7" cy="7.6" r="1.2"></circle></svg>
               </div>
               <div style="text-align:center">
-                <div style="font-size:14px;color:#6B6B6B">Upload a photo to start</div>
+                <div style="font-size:14px;color:#6B6B6B">Drop a photo here, or upload one on the left</div>
               </div>
               <div style="display:flex;gap:32px;flex-wrap:wrap;justify-content:center">
                 <div style="display:flex;flex-direction:column;align-items:center;gap:8px;width:120px;text-align:center">
@@ -447,6 +463,27 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;heigh
             </div>
           </sc-if>
 
+          <sc-if value="{{ showNeck }}" hint-placeholder-val="{{ false }}">
+            <div style="position:absolute;inset:0;background:#FFFFFF">
+              <img src="{{ neckSrc }}" alt="{{ modelLabel }}" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover">
+              <sc-if value="{{ ellipseOn }}" hint-placeholder-val="{{ true }}">
+                <div aria-hidden="true" style="{{ ellipseStyle }}"></div>
+              </sc-if>
+              <div style="position:absolute;left:16px;right:16px;bottom:16px;display:flex;align-items:center;gap:12px;padding:8px 8px 8px 14px;background:#FFFFFF;border:1px solid #E6E6E6;border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,0.08)">
+                <span style="flex:none;font-size:12px;color:#6B6B6B">Pendant size</span>
+                <input type="range" min="0" max="10" step="1" value="{{ ellipseStep }}" onInput="{{ onEllipseStep }}" onChange="{{ onEllipseStep }}" disabled="{{ ellipseOff }}" aria-label="Pendant size" class="pv-range" style="flex:1;min-width:0;height:24px;margin:0">
+                <span style="flex:none;width:40px;text-align:right;font-size:12px;font-variant-numeric:tabular-nums;color:#111111">{{ ellipsePct }}</span>
+                <button onClick="{{ toggleEllipse }}" style="flex:none;height:32px;padding:0 12px;border:1px solid #E6E6E6;border-radius:8px;background:#FFFFFF;font-size:14px;color:#111111" style-hover="border-color:#111111">{{ ellipseBtn }}</button>
+              </div>
+            </div>
+          </sc-if>
+
+          <sc-if value="{{ dropHint }}" hint-placeholder-val="{{ false }}">
+            <div style="position:absolute;inset:0;display:grid;place-items:center;background:rgba(255,241,230,0.92);border:2px dashed var(--acc,#FF7F23);border-radius:12px;z-index:5;pointer-events:none">
+              <div style="font-size:14px;font-weight:600;color:#E86A10">Drop to upload</div>
+            </div>
+          </sc-if>
+
           <sc-if value="{{ generating }}" hint-placeholder-val="{{ false }}">
             <div style="position:absolute;inset:0">
               <div style="position:absolute;inset:0;background:rgba(255,255,255,0.62)"></div>
@@ -512,17 +549,20 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;heigh
   </div>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props="{&quot;accent&quot;:{&quot;editor&quot;:&quot;color&quot;,&quot;default&quot;:&quot;#FF7F23&quot;,&quot;tsType&quot;:&quot;string&quot;,&quot;options&quot;:[&quot;#FF7F23&quot;,&quot;#E8590C&quot;,&quot;#111111&quot;,&quot;#7A5CFF&quot;],&quot;section&quot;:&quot;Brand&quot;},&quot;defaultMode&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;default&quot;:&quot;Set&quot;,&quot;options&quot;:[&quot;Set&quot;,&quot;Unset&quot;,&quot;CleanUp&quot;,&quot;Watches&quot;],&quot;tsType&quot;:&quot;string&quot;,&quot;section&quot;:&quot;Behaviour&quot;}}">
+<script type="text/x-dc" data-dc-script data-props="{&quot;accent&quot;:{&quot;editor&quot;:&quot;color&quot;,&quot;default&quot;:&quot;#FF7F23&quot;,&quot;tsType&quot;:&quot;string&quot;,&quot;options&quot;:[&quot;#FF7F23&quot;,&quot;#E8590C&quot;,&quot;#111111&quot;,&quot;#7A5CFF&quot;],&quot;section&quot;:&quot;Brand&quot;},&quot;defaultMode&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;default&quot;:&quot;Set&quot;,&quot;options&quot;:[&quot;Set&quot;,&quot;Unset&quot;,&quot;CleanUp&quot;],&quot;tsType&quot;:&quot;string&quot;,&quot;section&quot;:&quot;Behaviour&quot;}}">
 const CUTS = ['Round','Oval','Princess','Cushion','Emerald','Asscher','Pear','Marquise','Radiant','Heart','Baguette'];
 const METALS = ['Keep original','Yellow','White','Rose'];
 const PHASES = ['Analysing piece…','Retouching metal…','Composing shot…'];
 const BG_HEX = { White:'#FFFFFF', Grey:'#C9C9C9', Black:'#111111' };
 const MODELS = [
-  { src: './models/white_neck_white_clothes.jpg', label: 'Light skin, white top' },
-  { src: './models/white_neck_black_clothes.jpg', label: 'Light skin, black top' },
-  { src: './models/brown_neck_white_clothes.jpg', label: 'Dark skin, white top' },
-  { src: './models/brown_neck_black_clothes.jpg', label: 'Dark skin, black top' }
+  { src: './models/white_neck_white_clothes.jpg', big: './models/large/white_neck_white_clothes.jpg', label: 'Light skin, white top' },
+  { src: './models/white_neck_black_clothes.jpg', big: './models/large/white_neck_black_clothes.jpg', label: 'Light skin, black top' },
+  { src: './models/brown_neck_white_clothes.jpg', big: './models/large/brown_neck_white_clothes.jpg', label: 'Dark skin, white top' },
+  { src: './models/brown_neck_black_clothes.jpg', big: './models/large/brown_neck_black_clothes.jpg', label: 'Dark skin, black top' }
 ];
+// Pendant guide on the 4096×4096 neck canvas: top-left x/y and size of the base ellipse.
+const NECK = { canvas: 4096, x: 2387, y: 2320, w: 133, h: 163, color: '#1DF600' };
+const HEIC_LIB = 'https://cdn.jsdelivr.net/npm/heic2any@0.0.4/dist/heic2any.min.js';
 
 class Component extends DCLogic {
   state = {
@@ -532,6 +572,13 @@ class Component extends DCLogic {
     hasPhoto: true,
     dragOver: false,
     necklace: false,
+    watch: false,
+    help: null,
+    helpHover: null,
+    canvasDrag: false,
+    ellipseStep: 0,
+    ellipseOn: true,
+    uploadError: null,
     metal: 'Keep original',
     cut: 'Round',
     menu: null,
@@ -564,9 +611,12 @@ class Component extends DCLogic {
     this.onResize = () => this.setState({ narrow: window.innerWidth < 1120 });
     this.onResize();
     window.addEventListener('resize', this.onResize);
+    this.onKey = (e) => { if (e.key === 'Escape') this.setState({ help: null, helpHover: null, menu: null }); };
+    window.addEventListener('keydown', this.onKey);
   }
   componentWillUnmount() {
     window.removeEventListener('resize', this.onResize);
+    window.removeEventListener('keydown', this.onKey);
     clearInterval(this.tick);
   }
 
@@ -586,28 +636,80 @@ class Component extends DCLogic {
   swatch = (active) => 'position:relative;width:32px;height:32px;border-radius:50%;padding:0;background:#FFFFFF;cursor:pointer;transition:box-shadow 150ms ease-out;border:' +
     (active ? '2px solid var(--acc,#FF7F23)' : '1px solid #E6E6E6');
 
+  helpDot = (open) => 'width:16px;height:16px;border-radius:50%;display:grid;place-items:center;font-size:11px;font-weight:600;line-height:1;transition:color 150ms ease-out,border-color 150ms ease-out;border:1.5px solid ' + (open ? '#E86A10;color:#E86A10' : '#A8A8A8;color:#6B6B6B');
+
   menuItem = (active) => 'width:100%;height:36px;padding:0 10px;display:flex;align-items:center;justify-content:space-between;gap:8px;border:none;border-radius:6px;background:transparent;font-size:14px;text-align:left;color:' +
     (active ? '#111111' : '#111111');
 
   ddStyle = (open) => 'width:100%;height:40px;padding:0 10px 0 12px;display:flex;align-items:center;justify-content:space-between;background:#FFFFFF;border-radius:8px;font-size:14px;color:#111111;transition:border-color 150ms ease-out;border:1px solid ' + (open ? '#111111' : '#E6E6E6');
 
-  loadFile = (file, key) => {
+  // Every upload goes to ComfyUI as PNG: HEIC, JPEG, WEBP and PNG are redrawn on a canvas.
+  loadHeic = () => window.heic2any ? Promise.resolve() : new Promise((res, rej) => {
+    const t = document.createElement('script'); t.src = HEIC_LIB; t.onload = res; t.onerror = rej; document.head.appendChild(t);
+  });
+
+  toPng = async (file) => {
+    const heic = /\.hei[cf]$/i.test(file.name) || /hei[cf]/i.test(file.type);
+    let bmp = null;
+    try { bmp = await createImageBitmap(file); } catch (e) { bmp = null; }
+    if (!bmp && heic) {
+      await this.loadHeic();
+      let out = await window.heic2any({ blob: file, toType: 'image/png' });
+      if (Array.isArray(out)) out = out[0];
+      bmp = await createImageBitmap(out);
+    }
+    if (!bmp) throw new Error('unreadable');
+    const c = document.createElement('canvas');
+    c.width = bmp.width; c.height = bmp.height;
+    c.getContext('2d').drawImage(bmp, 0, 0);
+    const blob = await new Promise((r) => c.toBlob(r, 'image/png'));
+    return { blob, name: file.name.replace(/\.[^.]+$/, '') + '.png' };
+  };
+
+  loadFile = async (file, key) => {
     if (!file) return;
-    const url = URL.createObjectURL(file);
-    if (key === 'bg') this.setState({ bgImage: url, bgImageName: file.name });
-    else this.setState({ photoUrl: url, photoName: file.name, hasPhoto: true, status: 'photo', pts: [], closed: false, compare: false });
+    let out;
+    try { out = await this.toPng(file); }
+    catch (e) { this.setState({ uploadError: "Couldn't read " + file.name + '. Use JPG, PNG, WEBP or HEIC.' }); return; }
+    const url = URL.createObjectURL(out.blob);
+    if (key === 'bg') { this.bgPng = out.blob; this.setState({ bgImage: url, bgImageName: out.name, uploadError: null }); }
+    else { this.photoPng = out.blob; this.setState({ photoUrl: url, photoName: out.name, hasPhoto: true, status: 'photo', pts: [], closed: false, compare: false, uploadError: null }); }
+  };
+
+  // The neck image with the green pendant guide, at 4096×4096: this is the model input for ComfyUI.
+  buildNeckGuide = () => new Promise((resolve) => {
+    const s = this.state, img = new Image();
+    img.onload = () => {
+      const c = document.createElement('canvas'); c.width = c.height = NECK.canvas;
+      const ctx = c.getContext('2d'); ctx.drawImage(img, 0, 0, NECK.canvas, NECK.canvas);
+      if (s.ellipseOn) {
+        const g = this.ellipseGeom(s.ellipseStep);
+        ctx.fillStyle = NECK.color; ctx.beginPath();
+        ctx.ellipse(g.cx, g.cy, g.w / 2, g.h / 2, 0, 0, Math.PI * 2); ctx.fill();
+      }
+      c.toBlob((b) => { this.neckGuidePng = b; resolve(b); }, 'image/png');
+    };
+    img.onerror = () => resolve(null);
+    img.src = MODELS[s.neckModel].big;
+  });
+
+  ellipseGeom = (step) => {
+    const k = 1 + 0.05 * step, w = NECK.w * k, h = NECK.h * k;
+    const cx = NECK.x + NECK.w / 2, cy = NECK.y + NECK.h / 2;
+    return { cx, cy, w, h, left: cx - w / 2, top: cy - h / 2 };
   };
 
   generate = () => {
     clearInterval(this.tick);
-    this.setState({ status: 'generating', progress: 4, phase: 0, compare: false, menu: null });
+    if (this.state.mode === 'Set' && this.state.necklace && this.state.bgTab === 'Model') this.buildNeckGuide();
+    this.setState({ status: 'generating', progress: 4, phase: 0, compare: false, menu: null, help: null });
     const started = Date.now();
     this.tick = setInterval(() => {
       const t = (Date.now() - started) / 2800;
       if (t >= 1) {
         clearInterval(this.tick);
         const id = Date.now();
-        const badge = { Set: 'S', Unset: 'U', CleanUp: 'C', Watches: 'W' }[this.state.mode] || 'S';
+        const badge = this.state.mode === 'Set' && this.state.watch ? 'W' : ({ Set: 'S', Unset: 'U', CleanUp: 'C' }[this.state.mode] || 'S');
         this.setState((s) => ({
           status: 'result', progress: 100,
           gallery: [{ id, mode: badge }].concat(s.gallery).slice(0, 14), selected: id
@@ -620,14 +722,15 @@ class Component extends DCLogic {
 
   renderVals() {
     const s = this.state;
-    const isSet = s.mode === 'Set', isUnset = s.mode === 'Unset', isClean = s.mode === 'CleanUp', isWatch = s.mode === 'Watches';
+    const isSet = s.mode === 'Set', isUnset = s.mode === 'Unset', isClean = s.mode === 'CleanUp', isWatch = isSet && s.watch;
     const modelTab = isSet && s.necklace;
     const bgTab = s.bgTab === 'Model' && !modelTab ? 'Colour' : s.bgTab;
     const generating = s.status === 'generating';
     const showResult = s.status === 'result' && !generating;
     const showError = s.status === 'error';
-    const showEmpty = !s.hasPhoto && !generating && !showError;
-    const showInput = s.hasPhoto && !showResult && !showError;
+    const showNeck = modelTab && bgTab === 'Model' && !generating && !showResult && !showError;
+    const showEmpty = !s.hasPhoto && !generating && !showError && !showNeck;
+    const showInput = s.hasPhoto && !showResult && !showError && !showNeck;
     const cutOk = !!s.cut;
 
     let ctaHint = '';
@@ -641,6 +744,7 @@ class Component extends DCLogic {
     } else if (!s.hasPhoto) {
       ctaHint = 'Upload a photo to generate.';
     }
+    if (s.uploadError) ctaHint = s.uploadError;
     const ctaDisabled = generating || !!ctaHint;
     const ctaLabel = generating ? 'Generating…' : isClean ? 'Clean up' : 'Generate';
     const ctaStyle = 'width:100%;height:44px;border:none;border-radius:8px;font-size:14px;font-weight:600;transition:background 150ms ease-out;' +
@@ -667,11 +771,9 @@ class Component extends DCLogic {
     return {
       accent: this.props.accent || '#FF7F23',
       panelW: s.narrow ? '312px' : '360px',
-      isSet, isUnset, isClean, isWatch, isSetOrWatch: isSet || isWatch,
-      needsMetal: isSet || isUnset || isWatch,
-      needsBg: isSet || isUnset || isWatch,
-      setModeWatch: () => this.setMode('Watches'),
-      segWatch: this.seg(isWatch),
+      isSet, isUnset, isClean, isWatch,
+      needsMetal: isSet || isUnset,
+      needsBg: isSet || isUnset,
       setModeSet: () => this.setMode('Set'),
       setModeUnset: () => this.setMode('Unset'),
       setModeClean: () => this.setMode('CleanUp'),
@@ -685,11 +787,28 @@ class Component extends DCLogic {
       removePhoto: () => this.setState({ hasPhoto: false, photoUrl: null, photoName: null, status: 'empty', pts: [], closed: false, compare: false }),
       onDragOver: (e) => { e.preventDefault(); if (!s.dragOver) this.setState({ dragOver: true }); },
       onDragLeave: () => this.setState({ dragOver: false }),
-      onDrop: (e) => { e.preventDefault(); this.setState({ dragOver: false }); this.loadFile(e.dataTransfer.files && e.dataTransfer.files[0]); },
+      onDrop: (e) => { e.preventDefault(); this.setState({ dragOver: false, canvasDrag: false }); this.loadFile(e.dataTransfer.files && e.dataTransfer.files[0]); },
       dropStyle: 'height:140px;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;transition:border-color 150ms ease-out,background 150ms ease-out;border:1px dashed ' +
         (s.dragOver ? 'var(--acc,#FF7F23);background:#FFF1E6' : '#E6E6E6;background:#F6F6F6'),
 
-      toggleNecklace: () => this.setState({ necklace: !s.necklace, bgTab: s.necklace && s.bgTab === 'Model' ? 'Colour' : s.bgTab }),
+      toggleNecklace: () => this.setState({ necklace: !s.necklace, watch: s.necklace ? s.watch : false, bgTab: s.necklace && s.bgTab === 'Model' ? 'Colour' : s.bgTab }),
+      toggleWatch: () => this.setState({ watch: !s.watch, necklace: s.watch ? s.necklace : false, bgTab: !s.watch && s.bgTab === 'Model' ? 'Colour' : s.bgTab }),
+      necklaceOn: s.necklace ? 'true' : 'false', watchOn: s.watch ? 'true' : 'false',
+      watchTrack: 'flex:none;position:relative;width:40px;height:24px;border:none;border-radius:999px;padding:0;transition:background 150ms ease-out;background:' + (s.watch ? 'var(--acc,#FF7F23)' : '#E6E6E6'),
+      watchKnob: 'position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#FFFFFF;transition:transform 150ms ease-out;transform:translateX(' + (s.watch ? '16px' : '0') + ')',
+      helpBtn: 'flex:none;width:24px;height:24px;display:grid;place-items:center;padding:0;border:none;background:transparent;border-radius:50%;cursor:pointer',
+      helpNkDot: this.helpDot(s.help === 'nk' || s.helpHover === 'nk'),
+      helpWtDot: this.helpDot(s.help === 'wt' || s.helpHover === 'wt'),
+      helpNkOpen: s.help === 'nk' || s.helpHover === 'nk',
+      helpWtOpen: s.help === 'wt' || s.helpHover === 'wt',
+      helpNkToggle: (e) => { e.stopPropagation(); this.setState({ help: s.help === 'nk' ? null : 'nk', helpHover: null }); },
+      helpWtToggle: (e) => { e.stopPropagation(); this.setState({ help: s.help === 'wt' ? null : 'wt', helpHover: null }); },
+      helpNkShow: () => this.setState({ helpHover: 'nk' }),
+      helpWtShow: () => this.setState({ helpHover: 'wt' }),
+      helpHide: () => this.setState({ helpHover: null }),
+      helpPinned: !!s.help,
+      closeHelp: () => this.setState({ help: null }),
+      tipStyle: 'position:absolute;z-index:41;top:calc(100% + 6px);left:0;width:240px;max-width:calc(100vw - 48px);padding:10px 12px;background:#111111;color:#FFFFFF;font-size:12px;line-height:1.5;border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,0.16)',
       switchTrack: 'flex:none;position:relative;width:40px;height:24px;border:none;border-radius:999px;padding:0;transition:background 150ms ease-out;background:' + (s.necklace ? 'var(--acc,#FF7F23)' : '#E6E6E6'),
       switchKnob: 'position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#FFFFFF;transition:transform 150ms ease-out;transform:translateX(' + (s.necklace ? '16px' : '0') + ')',
 
@@ -711,14 +830,27 @@ class Component extends DCLogic {
       bgIsColour: bgTab === 'Colour', bgIsImage: bgTab === 'Image', bgIsAi: bgTab === 'AI', bgIsModel: bgTab === 'Model',
       tabColour: this.tab(bgTab === 'Colour'), tabImage: this.tab(bgTab === 'Image'), tabAi: this.tab(bgTab === 'AI'),
       tabModel: this.tab(bgTab === 'Model') + (modelTab ? '' : ';display:none'),
-      bgTabModel: () => this.setState({ bgTab: 'Model', menu: null }),
+      bgTabModel: () => this.setState({ bgTab: 'Model', menu: null, status: s.status === 'result' ? 'photo' : s.status }),
       models: MODELS.map((m, i) => ({
         src: m.src, label: m.label,
-        pick: () => this.setState({ neckModel: i }),
+        pick: () => this.setState({ neckModel: i, status: s.status === 'result' ? 'photo' : s.status }),
         style: 'position:relative;width:100%;aspect-ratio:1;padding:0;border-radius:10px;overflow:hidden;cursor:pointer;background:#F6F6F6;transition:border-color 150ms ease-out;border:' +
           (s.neckModel === i ? '2px solid var(--acc,#FF7F23)' : '1px solid #E6E6E6')
       })),
       modelLabel: MODELS[s.neckModel].label,
+      showNeck, neckSrc: MODELS[s.neckModel].big,
+      ellipseOn: s.ellipseOn, ellipseOff: !s.ellipseOn, ellipseStep: s.ellipseStep,
+      ellipsePct: '+' + s.ellipseStep * 5 + '%',
+      ellipseBtn: s.ellipseOn ? 'Remove' : 'Add back',
+      onEllipseStep: (e) => this.setState({ ellipseStep: Number(e.target.value) }),
+      toggleEllipse: () => this.setState({ ellipseOn: !s.ellipseOn }),
+      ellipseStyle: (() => {
+        const g = this.ellipseGeom(s.ellipseStep), pc = (v) => (v / NECK.canvas * 100).toFixed(3) + '%';
+        return 'position:absolute;border-radius:50%;background:' + NECK.color + ';left:' + pc(g.left) + ';top:' + pc(g.top) + ';width:' + pc(g.w) + ';height:' + pc(g.h);
+      })(),
+      dropHint: s.canvasDrag,
+      onCanvasDragOver: (e) => { e.preventDefault(); if (!s.canvasDrag) this.setState({ canvasDrag: true }); },
+      onCanvasDragLeave: (e) => { if (!e.currentTarget.contains(e.relatedTarget)) this.setState({ canvasDrag: false }); },
       bgTabColour: () => this.setState({ bgTab: 'Colour', menu: null }),
       bgTabImage: () => this.setState({ bgTab: 'Image', menu: null }),
       bgTabAi: () => this.setState({ bgTab: 'AI', menu: null }),
