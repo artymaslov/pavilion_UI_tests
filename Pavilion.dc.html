@@ -469,12 +469,14 @@ input.pv-range:disabled{opacity:.4;cursor:not-allowed}
               <sc-if value="{{ ellipseOn }}" hint-placeholder-val="{{ true }}">
                 <div aria-hidden="true" style="{{ ellipseStyle }}"></div>
               </sc-if>
+              <sc-if value="{{ isNeck }}" hint-placeholder-val="{{ true }}">
               <div style="position:absolute;left:16px;right:16px;bottom:16px;display:flex;align-items:center;gap:12px;padding:8px 8px 8px 14px;background:#FFFFFF;border:1px solid #E6E6E6;border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,0.08)">
                 <span style="flex:none;font-size:12px;color:#6B6B6B">Pendant size</span>
                 <input type="range" min="0" max="10" step="1" value="{{ ellipseStep }}" onInput="{{ onEllipseStep }}" onChange="{{ onEllipseStep }}" disabled="{{ ellipseOff }}" aria-label="Pendant size" class="pv-range" style="flex:1;min-width:0;height:24px;margin:0">
                 <span style="flex:none;width:40px;text-align:right;font-size:12px;font-variant-numeric:tabular-nums;color:#111111">{{ ellipsePct }}</span>
                 <button onClick="{{ toggleEllipse }}" style="flex:none;height:32px;padding:0 12px;border:1px solid #E6E6E6;border-radius:8px;background:#FFFFFF;font-size:14px;color:#111111" style-hover="border-color:#111111">{{ ellipseBtn }}</button>
               </div>
+              </sc-if>
             </div>
           </sc-if>
 
@@ -554,12 +556,20 @@ const CUTS = ['Round','Oval','Princess','Cushion','Emerald','Asscher','Pear','Ma
 const METALS = ['Keep original','Yellow','White','Rose'];
 const PHASES = ['Analysing piece…','Retouching metal…','Composing shot…'];
 const BG_HEX = { White:'#FFFFFF', Grey:'#C9C9C9', Black:'#111111' };
-const MODELS = [
+const NECKS = [
   { src: './models/white_neck_white_clothes.jpg', big: './models/large/white_neck_white_clothes.jpg', label: 'Light skin, white top' },
   { src: './models/white_neck_black_clothes.jpg', big: './models/large/white_neck_black_clothes.jpg', label: 'Light skin, black top' },
   { src: './models/brown_neck_white_clothes.jpg', big: './models/large/brown_neck_white_clothes.jpg', label: 'Dark skin, white top' },
   { src: './models/brown_neck_black_clothes.jpg', big: './models/large/brown_neck_black_clothes.jpg', label: 'Dark skin, black top' }
 ];
+const HANDS = [
+  { src: './models/rings/female_ring_white_white_01.jpg', big: './models/rings/large/female_ring_white_white_01.jpg', label: 'Light skin, white top' },
+  { src: './models/rings/female_ring_black_white_01.jpg', big: './models/rings/large/female_ring_black_white_01.jpg', label: 'Light skin, black top' },
+  { src: './models/rings/female_ring_white_brown_01.jpg', big: './models/rings/large/female_ring_white_brown_01.jpg', label: 'Dark skin, white top' },
+  { src: './models/rings/female_ring_black_brown_01.jpg', big: './models/rings/large/female_ring_black_brown_01.jpg', label: 'Dark skin, black top' }
+];
+// Necklace on → neck models; everything else → hand models.
+const modelsFor = (s) => (s.mode === 'Set' && s.necklace ? NECKS : HANDS);
 // Pendant guide on the 4096×4096 neck canvas: top-left x/y and size of the base ellipse.
 const NECK = { canvas: 4096, x: 2387, y: 2320, w: 133, h: 163, color: '#1DF600' };
 const HEIC_LIB = 'https://cdn.jsdelivr.net/npm/heic2any@0.0.4/dist/heic2any.min.js';
@@ -583,7 +593,7 @@ class Component extends DCLogic {
     cut: 'Round',
     menu: null,
     bgTab: 'Colour',
-    neckModel: 0,
+    modelIdx: 0,
     bgColour: 'White',
     customColour: '#EADCCB',
     hexField: '#EADCCB',
@@ -690,7 +700,7 @@ class Component extends DCLogic {
       c.toBlob((b) => { this.neckGuidePng = b; resolve(b); }, 'image/png');
     };
     img.onerror = () => resolve(null);
-    img.src = MODELS[s.neckModel].big;
+    img.src = NECKS[s.modelIdx].big;
   });
 
   ellipseGeom = (step) => {
@@ -701,7 +711,7 @@ class Component extends DCLogic {
 
   generate = () => {
     clearInterval(this.tick);
-    if (this.state.mode === 'Set' && this.state.necklace && this.state.bgTab === 'Model') this.buildNeckGuide();
+    if (this.state.mode === 'Set' && this.state.necklace && this.state.bgTab === 'Model') this.buildNeckGuide(); // hand models go in as is
     this.setState({ status: 'generating', progress: 4, phase: 0, compare: false, menu: null, help: null });
     const started = Date.now();
     this.tick = setInterval(() => {
@@ -723,12 +733,14 @@ class Component extends DCLogic {
   renderVals() {
     const s = this.state;
     const isSet = s.mode === 'Set', isUnset = s.mode === 'Unset', isClean = s.mode === 'CleanUp', isWatch = isSet && s.watch;
-    const modelTab = isSet && s.necklace;
+    const modelTab = isSet || isUnset;
+    const isNeck = isSet && s.necklace;
+    const MODELS = modelsFor(s);
     const bgTab = s.bgTab === 'Model' && !modelTab ? 'Colour' : s.bgTab;
     const generating = s.status === 'generating';
     const showResult = s.status === 'result' && !generating;
     const showError = s.status === 'error';
-    const showNeck = modelTab && bgTab === 'Model' && !generating && !showResult && !showError;
+    const showNeck = isSet && bgTab === 'Model' && !generating && !showResult && !showError;
     const showEmpty = !s.hasPhoto && !generating && !showError && !showNeck;
     const showInput = s.hasPhoto && !showResult && !showError && !showNeck;
     const cutOk = !!s.cut;
@@ -791,8 +803,8 @@ class Component extends DCLogic {
       dropStyle: 'height:140px;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;transition:border-color 150ms ease-out,background 150ms ease-out;border:1px dashed ' +
         (s.dragOver ? 'var(--acc,#FF7F23);background:#FFF1E6' : '#E6E6E6;background:#F6F6F6'),
 
-      toggleNecklace: () => this.setState({ necklace: !s.necklace, watch: s.necklace ? s.watch : false, bgTab: s.necklace && s.bgTab === 'Model' ? 'Colour' : s.bgTab }),
-      toggleWatch: () => this.setState({ watch: !s.watch, necklace: s.watch ? s.necklace : false, bgTab: !s.watch && s.bgTab === 'Model' ? 'Colour' : s.bgTab }),
+      toggleNecklace: () => this.setState({ necklace: !s.necklace, watch: s.necklace ? s.watch : false }),
+      toggleWatch: () => this.setState({ watch: !s.watch, necklace: s.watch ? s.necklace : false }),
       necklaceOn: s.necklace ? 'true' : 'false', watchOn: s.watch ? 'true' : 'false',
       watchTrack: 'flex:none;position:relative;width:40px;height:24px;border:none;border-radius:999px;padding:0;transition:background 150ms ease-out;background:' + (s.watch ? 'var(--acc,#FF7F23)' : '#E6E6E6'),
       watchKnob: 'position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#FFFFFF;transition:transform 150ms ease-out;transform:translateX(' + (s.watch ? '16px' : '0') + ')',
@@ -833,13 +845,13 @@ class Component extends DCLogic {
       bgTabModel: () => this.setState({ bgTab: 'Model', menu: null, status: s.status === 'result' ? 'photo' : s.status }),
       models: MODELS.map((m, i) => ({
         src: m.src, label: m.label,
-        pick: () => this.setState({ neckModel: i, status: s.status === 'result' ? 'photo' : s.status }),
+        pick: () => this.setState({ modelIdx: i, status: s.status === 'result' ? 'photo' : s.status }),
         style: 'position:relative;width:100%;aspect-ratio:1;padding:0;border-radius:10px;overflow:hidden;cursor:pointer;background:#F6F6F6;transition:border-color 150ms ease-out;border:' +
-          (s.neckModel === i ? '2px solid var(--acc,#FF7F23)' : '1px solid #E6E6E6')
+          (s.modelIdx === i ? '2px solid var(--acc,#FF7F23)' : '1px solid #E6E6E6')
       })),
-      modelLabel: MODELS[s.neckModel].label,
-      showNeck, neckSrc: MODELS[s.neckModel].big,
-      ellipseOn: s.ellipseOn, ellipseOff: !s.ellipseOn, ellipseStep: s.ellipseStep,
+      modelLabel: MODELS[s.modelIdx].label,
+      showNeck, neckSrc: MODELS[s.modelIdx].big,
+      isNeck, ellipseOn: isNeck && s.ellipseOn, ellipseOff: !s.ellipseOn, ellipseStep: s.ellipseStep,
       ellipsePct: '+' + s.ellipseStep * 5 + '%',
       ellipseBtn: s.ellipseOn ? 'Remove' : 'Add back',
       onEllipseStep: (e) => this.setState({ ellipseStep: Number(e.target.value) }),
