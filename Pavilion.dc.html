@@ -268,13 +268,35 @@ input.pv-range:disabled{opacity:.4;cursor:not-allowed}
 
             <sc-if value="{{ bgIsModel }}" hint-placeholder-val="{{ false }}">
               <div>
-                <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px">
-                  <sc-for list="{{ models }}" as="m" hint-placeholder-count="4">
+                <sc-if value="{{ isNeck }}" hint-placeholder-val="{{ false }}">
+                  <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px">
+                  <sc-for list="{{ necks }}" as="m" hint-placeholder-count="4">
                     <button onClick="{{ m.pick }}" title="{{ m.label }}" style="{{ m.style }}">
                       <img src="{{ m.src }}" alt="{{ m.label }}" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block">
                     </button>
                   </sc-for>
                 </div>
+                </sc-if>
+                <sc-if value="{{ notNeck }}" hint-placeholder-val="{{ true }}">
+                  <div>
+                    <div style="font-size:12px;color:#6B6B6B;margin:0 0 8px">Rings</div>
+                    <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px">
+                  <sc-for list="{{ hands }}" as="m" hint-placeholder-count="4">
+                    <button onClick="{{ m.pick }}" title="{{ m.label }}" style="{{ m.style }}">
+                      <img src="{{ m.src }}" alt="{{ m.label }}" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block">
+                    </button>
+                  </sc-for>
+                </div>
+                    <div style="font-size:12px;color:#6B6B6B;margin:16px 0 0 8px">Bracelets</div>
+                    <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px">
+                  <sc-for list="{{ bracelets }}" as="m" hint-placeholder-count="4">
+                    <button onClick="{{ m.pick }}" title="{{ m.label }}" style="{{ m.style }}">
+                      <img src="{{ m.src }}" alt="{{ m.label }}" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block">
+                    </button>
+                  </sc-for>
+                </div>
+                  </div>
+                </sc-if>
                 <p style="margin:12px 0 0;font-size:12px;color:#6B6B6B">{{ modelLabel }}</p>
               </div>
             </sc-if>
@@ -562,8 +584,8 @@ const BRACELETS = MODEL_KEYS.map((k, i) => ({
   src: './models/bracelets/' + k + '.jpg', label: MODEL_LABELS[i],
   pos: [1, 2, 3].map((n) => './models/bracelets/pos' + n + '/' + k + '.jpg')
 }));
-// Necklace → necks; Bracelet or Watch → arms; otherwise (rings) → hands.
-const modelsFor = (s) => (s.mode !== 'Set' ? HANDS : s.necklace ? NECKS : (s.bracelet || s.watch) ? BRACELETS : HANDS);
+// Necklace → neck models only; otherwise both sets are shown: hands (rings) and arms (bracelets).
+const SETS = { neck: NECKS, ring: HANDS, bracelet: BRACELETS };
 // Pendant guide on the 4096×4096 neck canvas. Base size 257×317 px = a US quarter (25¢),
 // centred where the old 133×163 guide sat (top-left 2387, 2320).
 const NECK = { canvas: 4096, cx: 2387 + 133 / 2, cy: 2320 + 163 / 2, w: 257, h: 317, color: '#1DF600' };
@@ -580,7 +602,7 @@ class Component extends DCLogic {
     dragOver: false,
     necklace: false,
     watch: false,
-    bracelet: false,
+    modelSet: 'ring',
     dpi300: false,
     position: 0,
     help: null,
@@ -725,7 +747,8 @@ class Component extends DCLogic {
     const hasPositions = isSet && !s.necklace;
     const modelTab = isSet || isUnset;
     const isNeck = isSet && s.necklace;
-    const MODELS = modelsFor(s);
+    const setKey = isNeck ? 'neck' : (s.modelSet === 'bracelet' ? 'bracelet' : 'ring');
+    const MODELS = SETS[setKey];
     const bgTab = s.bgTab === 'Model' && !modelTab ? 'Colour' : s.bgTab;
     const generating = s.status === 'generating';
     const showResult = s.status === 'result' && !generating;
@@ -796,11 +819,9 @@ class Component extends DCLogic {
 
       // Necklace, Bracelet and Watch are exclusive (one product type); 300 DPI is independent.
       toggles: [
-        { id: 'nk', label: 'Necklace framing', on: s.necklace, set: { necklace: !s.necklace, bracelet: false, watch: false },
+        { id: 'nk', label: 'Necklace framing', on: s.necklace, set: { necklace: !s.necklace, watch: false },
           tip: 'For necklaces and pendants. Uses necklace framing and crop, and adds the Model background: the piece shown on a neck.' },
-        { id: 'br', label: 'Bracelet', on: s.bracelet, set: { bracelet: !s.bracelet, necklace: false, watch: false },
-          tip: 'For bracelets and bangles. The Model background shows the piece on an arm, in one of three positions.' },
-        { id: 'wt', label: 'Watch', on: s.watch, set: { watch: !s.watch, necklace: false, bracelet: false },
+        { id: 'wt', label: 'Watch', on: s.watch, set: { watch: !s.watch, necklace: false },
           tip: 'For wristwatches. Catalog front view: dial straight on, bracelet straightened and trimmed. Dial text, hands and date stay as shot.' },
         { id: 'dpi', label: '300 DPI', on: s.dpi300, set: { dpi300: !s.dpi300 }, divider: true,
           tip: 'Print quality: renders at 4K (4096 px) and saves the file at 300 DPI. Takes longer and costs more than the standard 2K render.' }
@@ -810,7 +831,7 @@ class Component extends DCLogic {
           label: g.label, tip: g.tip, checked: g.on ? 'true' : 'false', helpOpen: open,
           helpLabel: 'What does ' + g.label + ' do?',
           row: 'display:flex;align-items:center;gap:12px' + (g.divider ? ';padding-top:14px;border-top:1px solid #E6E6E6' : ''),
-          flip: () => this.setState(Object.assign({ position: 0, modelIdx: 0, status: s.status === 'result' ? 'photo' : s.status }, g.set)),
+          flip: () => this.setState(Object.assign({ position: 0, modelIdx: 0, modelSet: 'ring', status: s.status === 'result' ? 'photo' : s.status }, g.set)),
           track: 'flex:none;position:relative;width:40px;height:24px;border:none;border-radius:999px;padding:0;transition:background 150ms ease-out;background:' + (g.on ? 'var(--acc,#FF7F23)' : '#E6E6E6'),
           knob: 'position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#FFFFFF;transition:transform 150ms ease-out;transform:translateX(' + (g.on ? '16px' : '0') + ')',
           dot: this.helpDot(open),
@@ -843,13 +864,20 @@ class Component extends DCLogic {
       tabColour: this.tab(bgTab === 'Colour'), tabImage: this.tab(bgTab === 'Image'), tabAi: this.tab(bgTab === 'AI'),
       tabModel: this.tab(bgTab === 'Model') + (modelTab ? '' : ';display:none'),
       bgTabModel: () => this.setState({ bgTab: 'Model', menu: null, status: s.status === 'result' ? 'photo' : s.status }),
-      models: MODELS.map((m, i) => ({
-        src: m.src, label: m.label,
-        pick: () => this.setState({ modelIdx: i, status: s.status === 'result' ? 'photo' : s.status }),
-        style: 'position:relative;width:100%;aspect-ratio:1;padding:0;border-radius:10px;overflow:hidden;cursor:pointer;background:#F6F6F6;transition:border-color 150ms ease-out;border:' +
-          (s.modelIdx === i ? '2px solid var(--acc,#FF7F23)' : '1px solid #E6E6E6')
-      })),
-      modelLabel: MODELS[s.modelIdx].label,
+      ...(() => {
+        const grid = (key) => SETS[key].map((m, i) => {
+          const on = setKey === key && s.modelIdx === i;
+          return {
+            src: m.src, label: m.label,
+            pick: () => this.setState({ modelSet: key === 'neck' ? s.modelSet : key, modelIdx: i, position: setKey === key ? s.position : 0, status: s.status === 'result' ? 'photo' : s.status }),
+            style: 'position:relative;width:100%;aspect-ratio:1;padding:0;border-radius:10px;overflow:hidden;cursor:pointer;background:#F6F6F6;transition:border-color 150ms ease-out;border:' +
+              (on ? '2px solid var(--acc,#FF7F23)' : '1px solid #E6E6E6')
+          };
+        });
+        return { necks: grid('neck'), hands: grid('ring'), bracelets: grid('bracelet') };
+      })(),
+      notNeck: !isNeck,
+      modelLabel: (isNeck ? '' : setKey === 'bracelet' ? 'Bracelet · ' : 'Ring · ') + MODELS[s.modelIdx].label,
       showNeck, neckSrc: isNeck ? MODELS[s.modelIdx].big : MODELS[s.modelIdx].pos[s.position],
       hasPositions,
       positions: [0, 1, 2].map((i) => ({
