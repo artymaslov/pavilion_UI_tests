@@ -25,19 +25,28 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;heigh
 input.pv-range{-webkit-appearance:auto;appearance:auto;accent-color:#FF7F23;cursor:pointer}
 input.pv-range::-webkit-slider-thumb{-webkit-appearance:auto;width:auto;height:auto;cursor:pointer}
 input.pv-range:disabled{opacity:.4;cursor:not-allowed}
+.pg{container-type:inline-size;position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;justify-content:safe center;padding:clamp(12px,3.6cqw,26px);overflow-y:auto;background:#FFFFFF}
+.pg-h{font-size:clamp(15px,4.2cqw,22px);font-weight:600;line-height:1.2;text-align:center}
+.pg-sub{margin-top:4px;font-size:clamp(11px,2.8cqw,14px);line-height:1.35;color:#6B6B6B;text-align:center}
+.pg-sec{margin-top:clamp(8px,2.2cqw,16px)}
+.pg-sec+.pg-sec{margin-top:clamp(12px,3cqw,24px)}
+.pg-label{display:flex;align-items:center;gap:.5em;margin-bottom:clamp(4px,1.4cqw,8px);font-size:clamp(10px,2.6cqw,12px);font-weight:600;line-height:1.2;text-transform:uppercase;letter-spacing:.06em}
+.pg-label svg{flex:none;width:1em;height:1em}
+.pg-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(10px,5.2cqw,24px);list-style:none;margin:0;padding:0}
+@container (max-width:420px){.pg-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@container (max-width:280px){.pg-grid{grid-template-columns:minmax(0,1fr)}}
+.pg-card{aspect-ratio:1;border:2px solid;border-radius:clamp(8px,2cqw,14px);overflow:hidden}
+.pg-card img{display:block;width:100%;height:100%;object-fit:cover}
+.pg-cap{margin-top:clamp(5px,1.2cqw,8px);font-size:clamp(10px,2.6cqw,13px);line-height:1.35;color:#6B6B6B;text-align:center}
 @keyframes pvStatus{0%{opacity:0;transform:translateY(4px)}14%{opacity:1;transform:none}82%{opacity:1;transform:none}100%{opacity:0;transform:translateY(-4px)}}
 </style>
 </helmet>
 <div style="--acc:{{ accent }};--pw:{{ panelW }};height:100vh;display:flex;flex-direction:column;overflow:hidden;background:#F6F6F6">
 
-  <header style="flex:none;height:56px;background:#FFFFFF;border-bottom:1px solid #E6E6E6;display:flex;align-items:center;justify-content:space-between;padding:0 16px 0 24px">
-    <div style="font-size:18px;font-weight:600;letter-spacing:-0.01em">Pavilion</div>
-
-    <div style="display:flex;align-items:center;justify-content:flex-end;gap:6px">
-      <button title="Help" style="width:32px;height:32px;display:grid;place-items:center;border:none;background:transparent;border-radius:8px;color:#6B6B6B" style-hover="background:#FFF1E6;color:#E86A10">
-        <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="10" cy="10" r="7.25"></circle><path d="M8.1 7.7c.1-1.1 1-1.8 2-1.8 1.1 0 1.9.7 1.9 1.7 0 .9-.5 1.3-1.3 1.8-.6.4-.7.8-.7 1.4"></path><path d="M10 13.7h.01"></path></svg>
-      </button>
-      <div style="width:32px;height:32px;border-radius:50%;background:#111111;color:#FFFFFF;display:grid;place-items:center;font-size:12px;font-weight:600">MK</div>
+  <header style="flex:none;height:56px;background:#FFFFFF;border-bottom:1px solid #E6E6E6;display:flex;align-items:center;padding:0 16px 0 24px">
+    <div style="display:flex;align-items:center;gap:10px">
+      <img src="./logo-nr.svg" alt="Pavilion" style="display:block;height:18px;width:auto">
+      <span style="font-size:12px;color:#6B6B6B">Jewellery imaging studio</span>
     </div>
   </header>
 
@@ -194,39 +203,27 @@ input.pv-range:disabled{opacity:.4;cursor:not-allowed}
 
         <sc-if value="{{ isSet }}" hint-placeholder-val="{{ true }}">
           <div style="margin-bottom:24px">
-            <div style="font-size:11px;font-weight:500;text-transform:uppercase;letter-spacing:0.08em;color:#6B6B6B;margin-bottom:10px">Product type</div>
+            <div style="font-size:11px;font-weight:500;text-transform:uppercase;letter-spacing:0.08em;color:#6B6B6B;margin-bottom:10px">Product type and settings</div>
             <sc-if value="{{ helpPinned }}" hint-placeholder-val="{{ false }}">
               <div onClick="{{ closeHelp }}" style="position:fixed;inset:0;z-index:40"></div>
             </sc-if>
             <div style="display:flex;flex-direction:column;gap:14px">
-            <div style="display:flex;align-items:center;gap:12px">
-              <button onClick="{{ toggleNecklace }}" role="switch" aria-checked="{{ necklaceOn }}" aria-label="Necklace framing" style="{{ switchTrack }}">
-                <span style="{{ switchKnob }}"></span>
-              </button>
-              <div style="flex:1;min-width:0;display:flex;align-items:center;gap:4px;position:relative">
-                <span style="font-size:14px">Necklace framing</span>
-                <button onClick="{{ helpNkToggle }}" onMouseEnter="{{ helpNkShow }}" onMouseLeave="{{ helpHide }}" onFocus="{{ helpNkShow }}" onBlur="{{ helpHide }}" aria-label="What does Necklace framing do?" aria-expanded="{{ helpNkOpen }}" style="{{ helpBtn }}">
-                  <span style="{{ helpNkDot }}">?</span>
-                </button>
-                <sc-if value="{{ helpNkOpen }}" hint-placeholder-val="{{ false }}">
-                  <div role="tooltip" style="{{ tipStyle }}">For necklaces and pendants. Uses necklace framing and crop, and adds the Model background: the piece shown on a neck.</div>
-                </sc-if>
-              </div>
-            </div>
-            <div style="display:flex;align-items:center;gap:12px">
-              <button onClick="{{ toggleWatch }}" role="switch" aria-checked="{{ watchOn }}" aria-label="Watch" style="{{ watchTrack }}">
-                <span style="{{ watchKnob }}"></span>
-              </button>
-              <div style="flex:1;min-width:0;display:flex;align-items:center;gap:4px;position:relative">
-                <span style="font-size:14px">Watch</span>
-                <button onClick="{{ helpWtToggle }}" onMouseEnter="{{ helpWtShow }}" onMouseLeave="{{ helpHide }}" onFocus="{{ helpWtShow }}" onBlur="{{ helpHide }}" aria-label="What does Watch do?" aria-expanded="{{ helpWtOpen }}" style="{{ helpBtn }}">
-                  <span style="{{ helpWtDot }}">?</span>
-                </button>
-                <sc-if value="{{ helpWtOpen }}" hint-placeholder-val="{{ false }}">
-                  <div role="tooltip" style="{{ tipStyle }}">For wristwatches. Catalog front view: dial straight on, bracelet straightened and trimmed. Dial text, hands and date stay as shot.</div>
-                </sc-if>
-              </div>
-            </div>
+              <sc-for list="{{ toggles }}" as="tg" hint-placeholder-count="4">
+                <div style="{{ tg.row }}">
+                  <button onClick="{{ tg.flip }}" role="switch" aria-checked="{{ tg.checked }}" aria-label="{{ tg.label }}" style="{{ tg.track }}">
+                    <span style="{{ tg.knob }}"></span>
+                  </button>
+                  <div style="flex:1;min-width:0;display:flex;align-items:center;gap:4px;position:relative">
+                    <span style="font-size:14px">{{ tg.label }}</span>
+                    <button onClick="{{ tg.helpToggle }}" onMouseEnter="{{ tg.helpShow }}" onMouseLeave="{{ helpHide }}" onFocus="{{ tg.helpShow }}" onBlur="{{ helpHide }}" aria-label="{{ tg.helpLabel }}" aria-expanded="{{ tg.helpOpen }}" style="{{ helpBtn }}">
+                      <span style="{{ tg.dot }}">?</span>
+                    </button>
+                    <sc-if value="{{ tg.helpOpen }}" hint-placeholder-val="{{ false }}">
+                      <div role="tooltip" style="{{ tipStyle }}">{{ tg.tip }}</div>
+                    </sc-if>
+                  </div>
+                </div>
+              </sc-for>
             </div>
           </div>
         </sc-if>
@@ -374,33 +371,31 @@ input.pv-range:disabled{opacity:.4;cursor:not-allowed}
       </div>
     </aside>
 
-    <main style="flex:1;min-width:0;display:flex;flex-direction:column;background:#F6F6F6;padding:32px 40px 24px;gap:24px;overflow:hidden">
+    <main style="flex:1;min-width:0;display:flex;flex-direction:column;background:#F6F6F6;padding:{{ mainPad }};gap:16px;overflow:hidden">
       <div style="flex:1;min-height:0;display:grid;place-items:center">
         <div ref="{{ canvasRef }}" onMouseEnter="{{ hoverOn }}" onMouseLeave="{{ hoverOff }}" onDragOver="{{ onCanvasDragOver }}" onDragLeave="{{ onCanvasDragLeave }}" onDrop="{{ onDrop }}" style="position:relative;height:100%;aspect-ratio:1;max-width:100%;border-radius:12px;border:1px solid #E6E6E6;overflow:hidden;background:#FFFFFF">
 
           <div style="position:absolute;inset:0;background-image:conic-gradient(#F2F2F2 0 25%,#FFFFFF 0 50%,#F2F2F2 0 75%,#FFFFFF 0);background-size:16px 16px"></div>
 
           <sc-if value="{{ showEmpty }}" hint-placeholder-val="{{ false }}">
-            <div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:28px;padding:40px;background:#FFFFFF">
-              <div style="width:96px;height:96px;border-radius:12px;border:1px dashed #E6E6E6;display:grid;place-items:center">
-                <svg width="28" height="28" viewBox="0 0 20 20" fill="none" stroke="#A8A8A8" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="2.75" y="3.75" width="14.5" height="12.5" rx="2"></rect><path d="M3 13l3.6-3.4 3 2.6 2.6-2.4L17 13.4"></path><circle cx="7" cy="7.6" r="1.2"></circle></svg>
+            <div class="pg">
+              <div class="pg-h">For the best results</div>
+              <div class="pg-sub">Upload a clear photo of your piece to get started.</div>
+              <div class="pg-sec">
+                <div class="pg-label"><svg viewBox="0 0 20 20" fill="none" stroke="#16a34a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 10.5 8 14l7.5-8"></path></svg>Recommended</div>
+                <ul class="pg-grid">
+                  <li><div class="pg-card" style="border-color:#16a34a"><img src="./photo-guide/good_necklace.webp" alt="Necklace photographed straight on"></div><div class="pg-cap">Front view of the product</div></li>
+                  <li><div class="pg-card" style="border-color:#16a34a"><img src="./photo-guide/good_bracelete.webp" alt="Bangle with its full profile visible"></div><div class="pg-cap">All sides of the product visible</div></li>
+                  <li><div class="pg-card" style="border-color:#16a34a"><img src="./photo-guide/good_ring.webp" alt="Sharp close-up of a solitaire ring"></div><div class="pg-cap">Sharp image, details clearly visible</div></li>
+                </ul>
               </div>
-              <div style="text-align:center">
-                <div style="font-size:14px;color:#6B6B6B">Drop a photo here, or upload one on the left</div>
-              </div>
-              <div style="display:flex;gap:32px;flex-wrap:wrap;justify-content:center">
-                <div style="display:flex;flex-direction:column;align-items:center;gap:8px;width:120px;text-align:center">
-                  <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#A8A8A8" stroke-width="1.5" stroke-linecap="round"><rect x="2.75" y="2.75" width="14.5" height="14.5" rx="2.5"></rect></svg>
-                  <div style="font-size:12px;color:#6B6B6B">Plain background</div>
-                </div>
-                <div style="display:flex;flex-direction:column;align-items:center;gap:8px;width:120px;text-align:center">
-                  <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#A8A8A8" stroke-width="1.5" stroke-linecap="round"><circle cx="10" cy="10" r="3.6"></circle><path d="M10 2.4v1.8M10 15.8v1.8M2.4 10h1.8M15.8 10h1.8M4.8 4.8l1.3 1.3M13.9 13.9l1.3 1.3M15.2 4.8l-1.3 1.3M6.1 13.9l-1.3 1.3"></path></svg>
-                  <div style="font-size:12px;color:#6B6B6B">Even, soft light</div>
-                </div>
-                <div style="display:flex;flex-direction:column;align-items:center;gap:8px;width:120px;text-align:center">
-                  <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#A8A8A8" stroke-width="1.5" stroke-linecap="round"><path d="M2.75 6.5V4.25a1.5 1.5 0 0 1 1.5-1.5H6.5M13.5 2.75h2.25a1.5 1.5 0 0 1 1.5 1.5V6.5M17.25 13.5v2.25a1.5 1.5 0 0 1-1.5 1.5H13.5M6.5 17.25H4.25a1.5 1.5 0 0 1-1.5-1.5V13.5"></path></svg>
-                  <div style="font-size:12px;color:#6B6B6B">Whole piece in frame</div>
-                </div>
+              <div class="pg-sec">
+                <div class="pg-label"><svg viewBox="0 0 20 20" fill="none" stroke="#dc2626" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.5 5.5l9 9M14.5 5.5l-9 9"></path></svg>Avoid</div>
+                <ul class="pg-grid">
+                  <li><div class="pg-card" style="border-color:#dc2626"><img src="./photo-guide/bad_necklace.webp" alt="Necklace shot from a steep side angle"></div><div class="pg-cap">Awkward or extreme viewing angles</div></li>
+                  <li><div class="pg-card" style="border-color:#dc2626"><img src="./photo-guide/bad_bracelete.webp" alt="Bracelet mostly hidden behind a wrist"></div><div class="pg-cap">Product partially hidden or obscured</div></li>
+                  <li><div class="pg-card" style="border-color:#dc2626"><img src="./photo-guide/bad_low_quality.webp" alt="Pixelated, out-of-focus ring"></div><div class="pg-cap">Blurry or low-resolution photos</div></li>
+                </ul>
               </div>
             </div>
           </sc-if>
@@ -469,11 +464,24 @@ input.pv-range:disabled{opacity:.4;cursor:not-allowed}
               <sc-if value="{{ ellipseOn }}" hint-placeholder-val="{{ true }}">
                 <div aria-hidden="true" style="{{ ellipseStyle }}"></div>
               </sc-if>
+              <sc-if value="{{ hasPositions }}" hint-placeholder-val="{{ false }}">
+                <div style="position:absolute;top:16px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:10px;padding:4px 4px 4px 14px;background:#FFFFFF;border:1px solid #E6E6E6;border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,0.08);white-space:nowrap">
+                  <span style="font-size:12px;color:#6B6B6B">Pick a position</span>
+                  <div role="radiogroup" aria-label="Position" style="display:flex;gap:2px;background:#F6F6F6;border:1px solid #E6E6E6;border-radius:8px;padding:2px">
+                    <sc-for list="{{ positions }}" as="ps" hint-placeholder-count="3">
+                      <button onClick="{{ ps.pick }}" role="radio" aria-checked="{{ ps.checked }}" aria-label="{{ ps.aria }}" style="{{ ps.style }}">{{ ps.n }}</button>
+                    </sc-for>
+                  </div>
+                </div>
+              </sc-if>
               <sc-if value="{{ isNeck }}" hint-placeholder-val="{{ true }}">
               <div style="position:absolute;left:16px;right:16px;bottom:16px;display:flex;align-items:center;gap:12px;padding:8px 8px 8px 14px;background:#FFFFFF;border:1px solid #E6E6E6;border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,0.08)">
                 <span style="flex:none;font-size:12px;color:#6B6B6B">Pendant size</span>
-                <input type="range" min="0" max="10" step="1" value="{{ ellipseStep }}" onInput="{{ onEllipseStep }}" onChange="{{ onEllipseStep }}" disabled="{{ ellipseOff }}" aria-label="Pendant size" class="pv-range" style="flex:1;min-width:0;height:24px;margin:0">
-                <span style="flex:none;width:40px;text-align:right;font-size:12px;font-variant-numeric:tabular-nums;color:#111111">{{ ellipsePct }}</span>
+                <div style="flex:1;min-width:0;position:relative;padding-top:20px">
+                  <button onClick="{{ snapQuarter }}" disabled="{{ ellipseOff }}" title="Set to the size of a US quarter (25¢)" style="{{ quarterMark }}">≈ 25¢ US quarter</button>
+                  <input type="range" min="0" max="{{ ellipseMax }}" step="1" value="{{ ellipseStep }}" onInput="{{ onEllipseStep }}" onChange="{{ onEllipseStep }}" disabled="{{ ellipseOff }}" aria-label="Pendant size" aria-valuetext="{{ ellipsePct }}" class="pv-range" style="display:block;width:100%;height:20px;margin:0">
+                </div>
+                <span style="flex:none;width:44px;text-align:right;font-size:12px;font-variant-numeric:tabular-nums;color:#111111">{{ ellipsePct }}</span>
                 <button onClick="{{ toggleEllipse }}" style="flex:none;height:32px;padding:0 12px;border:1px solid #E6E6E6;border-radius:8px;background:#FFFFFF;font-size:14px;color:#111111" style-hover="border-color:#111111">{{ ellipseBtn }}</button>
               </div>
               </sc-if>
@@ -526,27 +534,6 @@ input.pv-range:disabled{opacity:.4;cursor:not-allowed}
         </div>
       </div>
 
-      <div style="flex:none">
-        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
-          <div style="font-size:11px;font-weight:500;text-transform:uppercase;letter-spacing:0.08em;color:#6B6B6B">History</div>
-          <sc-if value="{{ hasGallery }}" hint-placeholder-val="{{ true }}">
-            <div style="font-size:12px;color:#6B6B6B">{{ galleryCount }}</div>
-          </sc-if>
-        </div>
-        <sc-if value="{{ hasGallery }}" hint-placeholder-val="{{ true }}">
-          <div style="display:flex;gap:12px;overflow-x:auto;padding:2px 2px 8px">
-            <sc-for list="{{ gallery }}" as="g" hint-placeholder-count="5">
-              <button onClick="{{ g.pick }}" style="{{ g.style }}">
-                <span style="position:absolute;inset:0;border-radius:8px;overflow:hidden;background:repeating-linear-gradient(45deg,#EDEDED 0 7px,#F8F8F8 7px 14px)"></span>
-                <span style="{{ g.badge }}">{{ g.mode }}</span>
-              </button>
-            </sc-for>
-          </div>
-        </sc-if>
-        <sc-if value="{{ noGallery }}" hint-placeholder-val="{{ false }}">
-          <div style="height:80px;display:flex;align-items:center;font-size:12px;color:#A8A8A8">Your generations will appear here</div>
-        </sc-if>
-      </div>
     </main>
   </div>
 </div>
@@ -562,16 +549,26 @@ const NECKS = [
   { src: './models/brown_neck_white_clothes.jpg', big: './models/large/brown_neck_white_clothes.jpg', label: 'Dark skin, white top' },
   { src: './models/brown_neck_black_clothes.jpg', big: './models/large/brown_neck_black_clothes.jpg', label: 'Dark skin, black top' }
 ];
-const HANDS = [
-  { src: './models/rings/female_ring_white_white_01.jpg', big: './models/rings/large/female_ring_white_white_01.jpg', label: 'Light skin, white top' },
-  { src: './models/rings/female_ring_black_white_01.jpg', big: './models/rings/large/female_ring_black_white_01.jpg', label: 'Light skin, black top' },
-  { src: './models/rings/female_ring_white_brown_01.jpg', big: './models/rings/large/female_ring_white_brown_01.jpg', label: 'Dark skin, white top' },
-  { src: './models/rings/female_ring_black_brown_01.jpg', big: './models/rings/large/female_ring_black_brown_01.jpg', label: 'Dark skin, black top' }
-];
-// Necklace on → neck models; everything else → hand models.
-const modelsFor = (s) => (s.mode === 'Set' && s.necklace ? NECKS : HANDS);
-// Pendant guide on the 4096×4096 neck canvas: top-left x/y and size of the base ellipse.
-const NECK = { canvas: 4096, x: 2387, y: 2320, w: 133, h: 163, color: '#1DF600' };
+const MODEL_KEYS = ['lw', 'lb', 'dw', 'db'];
+const MODEL_LABELS = ['Light skin, white top', 'Light skin, black top', 'Dark skin, white top', 'Dark skin, black top'];
+const RING_SRC = ['white_white', 'black_white', 'white_brown', 'black_brown'];
+// Ring and bracelet models come in 3 positions; each position image already carries the green placement mark.
+// The picked image is the model_background input of the on-model workflow.
+const HANDS = MODEL_KEYS.map((k, i) => ({
+  src: './models/rings/female_ring_' + RING_SRC[i] + '_01.jpg', label: MODEL_LABELS[i],
+  pos: [1, 2, 3].map((n) => './models/rings/pos' + n + '/' + k + '.jpg')
+}));
+const BRACELETS = MODEL_KEYS.map((k, i) => ({
+  src: './models/bracelets/' + k + '.jpg', label: MODEL_LABELS[i],
+  pos: [1, 2, 3].map((n) => './models/bracelets/pos' + n + '/' + k + '.jpg')
+}));
+// Necklace → necks; Bracelet or Watch → arms; otherwise (rings) → hands.
+const modelsFor = (s) => (s.mode !== 'Set' ? HANDS : s.necklace ? NECKS : (s.bracelet || s.watch) ? BRACELETS : HANDS);
+// Pendant guide on the 4096×4096 neck canvas. Base size 257×317 px = a US quarter (25¢),
+// centred where the old 133×163 guide sat (top-left 2387, 2320).
+const NECK = { canvas: 4096, cx: 2387 + 133 / 2, cy: 2320 + 163 / 2, w: 257, h: 317, color: '#1DF600' };
+// Slider: 5% steps from 60% to 180% of the quarter; the quarter (100%) sits at step 8 of 24 — one third of the track.
+const SCALE = { min: 60, step: 5, steps: 24, quarter: 8 };
 const HEIC_LIB = 'https://cdn.jsdelivr.net/npm/heic2any@0.0.4/dist/heic2any.min.js';
 
 class Component extends DCLogic {
@@ -583,10 +580,13 @@ class Component extends DCLogic {
     dragOver: false,
     necklace: false,
     watch: false,
+    bracelet: false,
+    dpi300: false,
+    position: 0,
     help: null,
     helpHover: null,
     canvasDrag: false,
-    ellipseStep: 0,
+    ellipseStep: SCALE.quarter,
     ellipseOn: true,
     uploadError: null,
     metal: 'Keep original',
@@ -609,12 +609,7 @@ class Component extends DCLogic {
     compare: false,
     compareX: 50,
     hover: false,
-    narrow: false,
-    gallery: [
-      { id: 5, mode: 'S' }, { id: 4, mode: 'C' }, { id: 3, mode: 'U' },
-      { id: 2, mode: 'S' }, { id: 1, mode: 'S' }
-    ],
-    selected: 5
+    narrow: false
   };
 
   componentDidMount() {
@@ -646,7 +641,7 @@ class Component extends DCLogic {
   swatch = (active) => 'position:relative;width:32px;height:32px;border-radius:50%;padding:0;background:#FFFFFF;cursor:pointer;transition:box-shadow 150ms ease-out;border:' +
     (active ? '2px solid var(--acc,#FF7F23)' : '1px solid #E6E6E6');
 
-  helpDot = (open) => 'width:16px;height:16px;border-radius:50%;display:grid;place-items:center;font-size:11px;font-weight:600;line-height:1;transition:color 150ms ease-out,border-color 150ms ease-out;border:1.5px solid ' + (open ? '#E86A10;color:#E86A10' : '#A8A8A8;color:#6B6B6B');
+  helpDot = (open) => 'width:16px;height:16px;border-radius:50%;display:grid;place-items:center;font-size:11px;font-weight:600;line-height:1;transition:color 150ms ease-out,border-color 150ms ease-out;border:1px solid ' + (open ? '#A8A8A8;color:#6B6B6B' : '#D6D6D6;color:#A8A8A8');
 
   menuItem = (active) => 'width:100%;height:36px;padding:0 10px;display:flex;align-items:center;justify-content:space-between;gap:8px;border:none;border-radius:6px;background:transparent;font-size:14px;text-align:left;color:' +
     (active ? '#111111' : '#111111');
@@ -704,26 +699,20 @@ class Component extends DCLogic {
   });
 
   ellipseGeom = (step) => {
-    const k = 1 + 0.05 * step, w = NECK.w * k, h = NECK.h * k;
-    const cx = NECK.x + NECK.w / 2, cy = NECK.y + NECK.h / 2;
-    return { cx, cy, w, h, left: cx - w / 2, top: cy - h / 2 };
+    const k = (SCALE.min + SCALE.step * step) / 100, w = NECK.w * k, h = NECK.h * k;
+    return { cx: NECK.cx, cy: NECK.cy, w, h, left: NECK.cx - w / 2, top: NECK.cy - h / 2 };
   };
 
   generate = () => {
     clearInterval(this.tick);
-    if (this.state.mode === 'Set' && this.state.necklace && this.state.bgTab === 'Model') this.buildNeckGuide(); // hand models go in as is
+    if (this.state.mode === 'Set' && this.state.necklace && this.state.bgTab === 'Model') this.buildNeckGuide(); // ring/bracelet: the picked position image goes in as is
     this.setState({ status: 'generating', progress: 4, phase: 0, compare: false, menu: null, help: null });
     const started = Date.now();
     this.tick = setInterval(() => {
       const t = (Date.now() - started) / 2800;
       if (t >= 1) {
         clearInterval(this.tick);
-        const id = Date.now();
-        const badge = this.state.mode === 'Set' && this.state.watch ? 'W' : ({ Set: 'S', Unset: 'U', CleanUp: 'C' }[this.state.mode] || 'S');
-        this.setState((s) => ({
-          status: 'result', progress: 100,
-          gallery: [{ id, mode: badge }].concat(s.gallery).slice(0, 14), selected: id
-        }));
+        this.setState({ status: 'result', progress: 100 });
       } else {
         this.setState({ progress: Math.round(t * 100), phase: Math.min(2, Math.floor(t * 3)) });
       }
@@ -733,6 +722,7 @@ class Component extends DCLogic {
   renderVals() {
     const s = this.state;
     const isSet = s.mode === 'Set', isUnset = s.mode === 'Unset', isClean = s.mode === 'CleanUp', isWatch = isSet && s.watch;
+    const hasPositions = isSet && !s.necklace;
     const modelTab = isSet || isUnset;
     const isNeck = isSet && s.necklace;
     const MODELS = modelsFor(s);
@@ -783,6 +773,7 @@ class Component extends DCLogic {
     return {
       accent: this.props.accent || '#FF7F23',
       panelW: s.narrow ? '312px' : '360px',
+      mainPad: s.narrow ? '16px 20px 20px' : '20px 32px 24px',
       isSet, isUnset, isClean, isWatch,
       needsMetal: isSet || isUnset,
       needsBg: isSet || isUnset,
@@ -803,26 +794,35 @@ class Component extends DCLogic {
       dropStyle: 'height:140px;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;transition:border-color 150ms ease-out,background 150ms ease-out;border:1px dashed ' +
         (s.dragOver ? 'var(--acc,#FF7F23);background:#FFF1E6' : '#E6E6E6;background:#F6F6F6'),
 
-      toggleNecklace: () => this.setState({ necklace: !s.necklace, watch: s.necklace ? s.watch : false }),
-      toggleWatch: () => this.setState({ watch: !s.watch, necklace: s.watch ? s.necklace : false }),
-      necklaceOn: s.necklace ? 'true' : 'false', watchOn: s.watch ? 'true' : 'false',
-      watchTrack: 'flex:none;position:relative;width:40px;height:24px;border:none;border-radius:999px;padding:0;transition:background 150ms ease-out;background:' + (s.watch ? 'var(--acc,#FF7F23)' : '#E6E6E6'),
-      watchKnob: 'position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#FFFFFF;transition:transform 150ms ease-out;transform:translateX(' + (s.watch ? '16px' : '0') + ')',
+      // Necklace, Bracelet and Watch are exclusive (one product type); 300 DPI is independent.
+      toggles: [
+        { id: 'nk', label: 'Necklace framing', on: s.necklace, set: { necklace: !s.necklace, bracelet: false, watch: false },
+          tip: 'For necklaces and pendants. Uses necklace framing and crop, and adds the Model background: the piece shown on a neck.' },
+        { id: 'br', label: 'Bracelet', on: s.bracelet, set: { bracelet: !s.bracelet, necklace: false, watch: false },
+          tip: 'For bracelets and bangles. The Model background shows the piece on an arm, in one of three positions.' },
+        { id: 'wt', label: 'Watch', on: s.watch, set: { watch: !s.watch, necklace: false, bracelet: false },
+          tip: 'For wristwatches. Catalog front view: dial straight on, bracelet straightened and trimmed. Dial text, hands and date stay as shot.' },
+        { id: 'dpi', label: '300 DPI', on: s.dpi300, set: { dpi300: !s.dpi300 }, divider: true,
+          tip: 'Print quality: renders at 4K (4096 px) and saves the file at 300 DPI. Takes longer and costs more than the standard 2K render.' }
+      ].map((g) => {
+        const open = s.help === g.id || s.helpHover === g.id;
+        return {
+          label: g.label, tip: g.tip, checked: g.on ? 'true' : 'false', helpOpen: open,
+          helpLabel: 'What does ' + g.label + ' do?',
+          row: 'display:flex;align-items:center;gap:12px' + (g.divider ? ';padding-top:14px;border-top:1px solid #E6E6E6' : ''),
+          flip: () => this.setState(Object.assign({ position: 0, modelIdx: 0, status: s.status === 'result' ? 'photo' : s.status }, g.set)),
+          track: 'flex:none;position:relative;width:40px;height:24px;border:none;border-radius:999px;padding:0;transition:background 150ms ease-out;background:' + (g.on ? 'var(--acc,#FF7F23)' : '#E6E6E6'),
+          knob: 'position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#FFFFFF;transition:transform 150ms ease-out;transform:translateX(' + (g.on ? '16px' : '0') + ')',
+          dot: this.helpDot(open),
+          helpToggle: (e) => { e.stopPropagation(); this.setState({ help: s.help === g.id ? null : g.id, helpHover: null }); },
+          helpShow: () => this.setState({ helpHover: g.id })
+        };
+      }),
       helpBtn: 'flex:none;width:24px;height:24px;display:grid;place-items:center;padding:0;border:none;background:transparent;border-radius:50%;cursor:pointer',
-      helpNkDot: this.helpDot(s.help === 'nk' || s.helpHover === 'nk'),
-      helpWtDot: this.helpDot(s.help === 'wt' || s.helpHover === 'wt'),
-      helpNkOpen: s.help === 'nk' || s.helpHover === 'nk',
-      helpWtOpen: s.help === 'wt' || s.helpHover === 'wt',
-      helpNkToggle: (e) => { e.stopPropagation(); this.setState({ help: s.help === 'nk' ? null : 'nk', helpHover: null }); },
-      helpWtToggle: (e) => { e.stopPropagation(); this.setState({ help: s.help === 'wt' ? null : 'wt', helpHover: null }); },
-      helpNkShow: () => this.setState({ helpHover: 'nk' }),
-      helpWtShow: () => this.setState({ helpHover: 'wt' }),
       helpHide: () => this.setState({ helpHover: null }),
       helpPinned: !!s.help,
       closeHelp: () => this.setState({ help: null }),
       tipStyle: 'position:absolute;z-index:41;top:calc(100% + 6px);left:0;width:240px;max-width:calc(100vw - 48px);padding:10px 12px;background:#111111;color:#FFFFFF;font-size:12px;line-height:1.5;border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,0.16)',
-      switchTrack: 'flex:none;position:relative;width:40px;height:24px;border:none;border-radius:999px;padding:0;transition:background 150ms ease-out;background:' + (s.necklace ? 'var(--acc,#FF7F23)' : '#E6E6E6'),
-      switchKnob: 'position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#FFFFFF;transition:transform 150ms ease-out;transform:translateX(' + (s.necklace ? '16px' : '0') + ')',
 
       metal: s.metal, cut: s.cut,
       metalOpen: s.menu === 'metal', cutOpen: s.menu === 'cut',
@@ -850,9 +850,20 @@ class Component extends DCLogic {
           (s.modelIdx === i ? '2px solid var(--acc,#FF7F23)' : '1px solid #E6E6E6')
       })),
       modelLabel: MODELS[s.modelIdx].label,
-      showNeck, neckSrc: MODELS[s.modelIdx].big,
+      showNeck, neckSrc: isNeck ? MODELS[s.modelIdx].big : MODELS[s.modelIdx].pos[s.position],
+      hasPositions,
+      positions: [0, 1, 2].map((i) => ({
+        n: String(i + 1), aria: 'Position ' + (i + 1), checked: s.position === i ? 'true' : 'false',
+        pick: () => this.setState({ position: i }),
+        style: 'min-width:32px;height:28px;padding:0 10px;border:none;border-radius:6px;font-size:13px;font-weight:600;transition:background 150ms ease-out,color 150ms ease-out;' +
+          (s.position === i ? 'background:#FFFFFF;color:#111111;box-shadow:0 1px 2px rgba(0,0,0,0.06)' : 'background:transparent;color:#6B6B6B')
+      })),
       isNeck, ellipseOn: isNeck && s.ellipseOn, ellipseOff: !s.ellipseOn, ellipseStep: s.ellipseStep,
-      ellipsePct: '+' + s.ellipseStep * 5 + '%',
+      ellipseMax: SCALE.steps,
+      ellipsePct: (SCALE.min + SCALE.step * s.ellipseStep) + '%',
+      snapQuarter: () => this.setState({ ellipseStep: SCALE.quarter }),
+      // Label sits above the quarter's thumb position (thumb ≈ 16px wide).
+      quarterMark: 'position:absolute;top:0;left:calc(8px + (100% - 16px) * ' + (SCALE.quarter / SCALE.steps).toFixed(4) + ');transform:translateX(-50%);padding:0 2px;border:none;background:transparent;white-space:nowrap;font-size:11px;line-height:16px;cursor:pointer;color:' + (s.ellipseStep === SCALE.quarter ? '#111111;font-weight:600' : '#6B6B6B'),
       ellipseBtn: s.ellipseOn ? 'Remove' : 'Add back',
       onEllipseStep: (e) => this.setState({ ellipseStep: Number(e.target.value) }),
       toggleEllipse: () => this.setState({ ellipseOn: !s.ellipseOn }),
@@ -941,17 +952,7 @@ class Component extends DCLogic {
           background: '#FFFFFF', border: '1px solid #E6E6E6', borderRadius: 8,
           padding: '8px 14px', boxShadow: '0 8px 24px rgba(0,0,0,0.08)'
         }
-      }, PHASES[s.phase]),
-
-      gallery: s.gallery.map((g) => ({
-        mode: g.mode,
-        pick: () => this.setState({ selected: g.id, status: 'result', compare: false }),
-        style: 'position:relative;flex:none;width:80px;height:80px;border-radius:10px;padding:0;background:#FFFFFF;cursor:pointer;transition:border-color 150ms ease-out;border:' +
-          (s.selected === g.id ? '2px solid var(--acc,#FF7F23)' : '1px solid #E6E6E6'),
-        badge: 'position:absolute;top:5px;left:5px;width:18px;height:18px;border-radius:5px;display:grid;place-items:center;background:#FFFFFF;border:1px solid #E6E6E6;font-size:10px;font-weight:600;color:#6B6B6B'
-      })),
-      hasGallery: s.gallery.length > 0, noGallery: s.gallery.length === 0,
-      galleryCount: s.gallery.length + ' renders'
+      }, PHASES[s.phase])
     };
   }
 }
