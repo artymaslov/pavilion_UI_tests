@@ -745,7 +745,7 @@ class Component extends DCLogic {
     const s = this.state;
     const isSet = s.mode === 'Set', isUnset = s.mode === 'Unset', isClean = s.mode === 'CleanUp', isWatch = isSet && s.watch;
     const hasPositions = isSet && !s.necklace;
-    const modelTab = (isSet && !s.watch) || isUnset; // no on-model background for watches
+    const modelTab = isSet && !s.watch; // on-model backgrounds: Set only, not for watches
     const isNeck = isSet && s.necklace;
     const setKey = isNeck ? 'neck' : (s.modelSet === 'bracelet' ? 'bracelet' : 'ring');
     const MODELS = SETS[setKey];
